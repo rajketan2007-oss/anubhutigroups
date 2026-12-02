@@ -1,9 +1,10 @@
 import React, { useState, useEffect } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import {
   HardHat,
   Building2,
   Paintbrush,
+  Sparkles,
   ArrowRight,
   Shield,
   Award,
@@ -21,15 +22,33 @@ import ClientsSection from '../components/ClientsSection';
 import { useModal } from '../context/ModalContext';
 import { api } from '../services/api';
 import { fallbackProjects, fallbackTestimonials } from '../services/mockData';
+import { DIVISIONS_META } from '../data/projects';
+
+const DIVISION_ICONS = {
+  construction: HardHat,
+  interiors: Paintbrush,
+  realtor: Building2,
+  hospitality: Sparkles,
+};
 
 const Home = () => {
   const { openQuoteModal } = useModal();
+  const location = useLocation();
   const [featuredProjects, setFeaturedProjects] = useState([]);
   const [testimonials, setTestimonials] = useState([]);
   const [loading, setLoading] = useState(true);
 
   // Counter animation state
   const [counts, setCounts] = useState({ years: 0, projects: 0, clients: 0, cities: 0 });
+
+  useEffect(() => {
+    if (location.hash === '#divisions') {
+      const target = document.getElementById('divisions');
+      if (target) {
+        setTimeout(() => target.scrollIntoView({ behavior: 'smooth' }), 80);
+      }
+    }
+  }, [location.hash]);
 
   useEffect(() => {
     document.title = 'Anubhuti Group of Companies | Building Trust. Creating Spaces. Delivering Dreams.';
@@ -92,162 +111,57 @@ const Home = () => {
       <HeroSlider openQuoteModal={openQuoteModal} />
 
       {/* =========================================================================
-          2. THREE BUSINESS DIVISIONS
+          2. OUR DIVISIONS (4 CLICKABLE DIVISION PORTFOLIO CARDS)
           ========================================================================= */}
       <section className="section" id="divisions">
         <div className="container">
           <SectionHeading
             badge="Corporate Architecture"
-            title="Three Pillars of Comprehensive Excellence"
-            subtitle="From the foundational excavation to certified legal registration and curated turnkey interiors, Anubhuti Group provides end-to-end solutions under one trusted umbrella."
+            title="Our Divisions"
+            subtitle="Select a division below to explore completed landmarks, ongoing projects, and signature developments across Anubhuti Group."
           />
 
-          <div
-            style={{
-              display: 'grid',
-              gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))',
-              gap: '2rem',
-            }}
-          >
-            {/* Division 1: Construction */}
-            <div className="card" style={{ display: 'flex', flexDirection: 'column' }}>
-              <div style={{ height: '220px', position: 'relative', overflow: 'hidden' }}>
-                <img
-                  src="/images/construction/commercial-glass-facade-tower.jpg"
-                  alt="Anubhuti Construction"
-                  loading="lazy"
-                  style={{ width: '100%', height: '100%', objectFit: 'cover' }}
-                />
-                <span className="badge badge-construction" style={{ position: 'absolute', top: '1rem', left: '1rem', margin: 0 }}>
-                  Civil & Structural
-                </span>
-              </div>
-              <div style={{ padding: '2rem', display: 'flex', flexDirection: 'column', flex: 1 }}>
-                <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '0.85rem' }}>
-                  <HardHat size={26} color="var(--accent)" />
-                  <h3 style={{ fontSize: '1.5rem', color: 'var(--primary)', margin: 0 }}>
-                    Anubhuti Construction
-                  </h3>
-                </div>
-                <p style={{ color: 'var(--text)', fontSize: '0.94rem', lineHeight: 1.65, flex: 1 }}>
-                  High-specification residential, commercial, industrial and infrastructure construction. Engineered with seismic safety, precision RCC civil works, and strict timeline adherence.
-                </p>
-                <div style={{ paddingTop: '1.25rem', borderTop: '1px solid var(--border-subtle)' }}>
-                  <Link
-                    to="/construction"
-                    style={{
-                      display: 'inline-flex',
-                      alignItems: 'center',
-                      gap: '6px',
-                      color: 'var(--primary)',
-                      fontWeight: 700,
-                      fontSize: '0.92rem',
-                    }}
-                  >
-                    <span>Explore Construction Services</span>
-                    <ArrowRight size={16} color="var(--accent)" />
-                  </Link>
-                </div>
-              </div>
-            </div>
-
-            {/* Division 2: Realtor */}
-            <div className="card" style={{ display: 'flex', flexDirection: 'column' }}>
-              <div style={{ height: '220px', position: 'relative', overflow: 'hidden' }}>
-                <img
-                  src="/images/realtor/heritage-resort-villa-night.jpg"
-                  alt="Anubhuti Realtor - Luxury Heritage Resort Villa"
-                  loading="lazy"
-                  style={{ width: '100%', height: '100%', objectFit: 'cover' }}
-                />
-                <span className="badge badge-realtor" style={{ position: 'absolute', top: '1rem', left: '1rem', margin: 0 }}>
-                  Real Estate Advisory
-                </span>
-                <span
-                  className="badge badge-gold"
-                  style={{
-                    position: 'absolute',
-                    top: '1rem',
-                    right: '1rem',
-                    margin: 0,
-                    backgroundColor: 'var(--accent)',
-                    color: 'var(--primary)',
-                    fontWeight: 800,
-                  }}
+          <div className="our-divisions-grid">
+            {DIVISIONS_META.map((div) => {
+              const IconComp = DIVISION_ICONS[div.key] || Building2;
+              return (
+                <Link
+                  key={div.key}
+                  to={div.path}
+                  className="division-portal-card"
+                  aria-label={`${div.name} — View Projects`}
                 >
-                  Coming Soon
-                </span>
-              </div>
-              <div style={{ padding: '2rem', display: 'flex', flexDirection: 'column', flex: 1 }}>
-                <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '0.85rem' }}>
-                  <Building2 size={26} color="var(--primary)" />
-                  <h3 style={{ fontSize: '1.5rem', color: 'var(--primary)', margin: 0 }}>
-                    Anubhuti Realtor
-                  </h3>
-                </div>
-                <p style={{ color: 'var(--text)', fontSize: '0.94rem', lineHeight: 1.65, flex: 1 }}>
-                  <strong>Coming Soon!</strong> Strategic property brokerage and luxury estate development. Featuring verified heritage resort villas, gated enclaves, and Grade-A commercial assets across Kolkata (Salt Lake Sector 5) and Durgapur (Sepco). Pre-launch consultations now open.
-                </p>
-                <div style={{ paddingTop: '1.25rem', borderTop: '1px solid var(--border-subtle)' }}>
-                  <Link
-                    to="/realtor"
-                    style={{
-                      display: 'inline-flex',
-                      alignItems: 'center',
-                      gap: '6px',
-                      color: 'var(--primary)',
-                      fontWeight: 700,
-                      fontSize: '0.92rem',
-                    }}
-                  >
-                    <span>Explore Realtor Pre-Launch</span>
-                    <ArrowRight size={16} color="var(--accent)" />
-                  </Link>
-                </div>
-              </div>
-            </div>
+                  <img
+                    src={div.heroImage}
+                    alt={div.name}
+                    loading="lazy"
+                    decoding="async"
+                    className="division-portal-bg"
+                  />
+                  <div className="division-portal-overlay" aria-hidden="true" />
 
-            {/* Division 3: Interiors */}
-            <div className="card" style={{ display: 'flex', flexDirection: 'column' }}>
-              <div style={{ height: '220px', position: 'relative', overflow: 'hidden' }}>
-                <img
-                  src="/images/interiors/grand-atrium-lobby.jpg"
-                  alt="Anubhuti Interiors"
-                  loading="lazy"
-                  style={{ width: '100%', height: '100%', objectFit: 'cover' }}
-                />
-                <span className="badge badge-interiors" style={{ position: 'absolute', top: '1rem', left: '1rem', margin: 0 }}>
-                  Turnkey Execution
-                </span>
-              </div>
-              <div style={{ padding: '2rem', display: 'flex', flexDirection: 'column', flex: 1 }}>
-                <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '0.85rem' }}>
-                  <Paintbrush size={26} color="var(--accent)" />
-                  <h3 style={{ fontSize: '1.5rem', color: 'var(--primary)', margin: 0 }}>
-                    Anubhuti Interiors
-                  </h3>
-                </div>
-                <p style={{ color: 'var(--text)', fontSize: '0.94rem', lineHeight: 1.65, flex: 1 }}>
-                  Turnkey residential and commercial interior architectural design. Crafted with modular German fittings, imported Italian marbles, acoustic millwork, and custom lighting.
-                </p>
-                <div style={{ paddingTop: '1.25rem', borderTop: '1px solid var(--border-subtle)' }}>
-                  <Link
-                    to="/interiors"
-                    style={{
-                      display: 'inline-flex',
-                      alignItems: 'center',
-                      gap: '6px',
-                      color: 'var(--primary)',
-                      fontWeight: 700,
-                      fontSize: '0.92rem',
-                    }}
-                  >
-                    <span>View Interior Portfolio</span>
-                    <ArrowRight size={16} color="var(--accent)" />
-                  </Link>
-                </div>
-              </div>
-            </div>
+                  <div className="division-portal-top">
+                    <span className="division-portal-icon-wrap">
+                      <IconComp size={20} color="var(--accent)" />
+                    </span>
+                    {div.comingSoon && (
+                      <span className="badge hero-coming-soon-badge division-portal-coming-soon">
+                        Coming Soon
+                      </span>
+                    )}
+                  </div>
+
+                  <div className="division-portal-bottom">
+                    <h3 className="division-portal-title">{div.name}</h3>
+                    <p className="division-portal-tagline">{div.tagline}</p>
+                    <span className="division-portal-btn">
+                      <span>View Projects</span>
+                      <ArrowRight size={15} />
+                    </span>
+                  </div>
+                </Link>
+              );
+            })}
           </div>
         </div>
       </section>
@@ -567,13 +481,17 @@ const Home = () => {
             ))}
           </div>
 
-          <div style={{ textAlign: 'center' }}>
-            <Link to="/construction" className="btn btn-outline btn-lg" style={{ marginRight: '1rem' }}>
+          <div style={{ display: 'flex', justifyContent: 'center', flexWrap: 'wrap', gap: '1rem' }}>
+            <Link to="/construction" className="btn btn-outline btn-lg">
               <span>View Construction Projects</span>
               <ArrowUpRight size={16} />
             </Link>
             <Link to="/interiors" className="btn btn-primary btn-lg">
               <span>View Interior Portfolio</span>
+              <ArrowUpRight size={16} />
+            </Link>
+            <Link to="/realtor" className="btn btn-gold btn-lg">
+              <span>View Realtor Properties</span>
               <ArrowUpRight size={16} />
             </Link>
           </div>

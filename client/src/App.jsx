@@ -9,9 +9,7 @@ import LightboxModal from './components/LightboxModal';
 
 // Pages
 import Home from './pages/Home';
-import Construction from './pages/Construction';
-import Realtor from './pages/Realtor';
-import Interiors from './pages/Interiors';
+import DivisionPage from './pages/DivisionPage';
 import Hospitality from './pages/Hospitality';
 import AboutContact from './pages/AboutContact';
 import NotFound from './pages/NotFound';
@@ -31,9 +29,9 @@ function App() {
       <main style={{ flex: 1 }}>
         <Routes>
           <Route path="/" element={<Home />} />
-          <Route path="/construction" element={<Construction />} />
-          <Route path="/realtor" element={<Realtor />} />
-          <Route path="/interiors" element={<Interiors />} />
+          <Route path="/construction" element={<DivisionPage division="construction" />} />
+          <Route path="/realtor" element={<DivisionPage division="realtor" />} />
+          <Route path="/interiors" element={<DivisionPage division="interiors" />} />
           <Route path="/hospitality" element={<Hospitality />} />
           <Route path="/about-contact" element={<AboutContact />} />
           <Route path="/admin" element={<AdminLogin />} />

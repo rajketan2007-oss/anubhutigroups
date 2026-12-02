@@ -1,6 +1,6 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { Home, ArrowLeft } from 'lucide-react';
+import { Home, ArrowLeft, LayoutGrid } from 'lucide-react';
 
 const NotFound = () => {
   return (
@@ -41,6 +41,10 @@ const NotFound = () => {
           <Link to="/" className="btn btn-primary btn-lg">
             <Home size={18} />
             <span>Return to Home</span>
+          </Link>
+          <Link to="/#divisions" className="btn btn-gold btn-lg">
+            <LayoutGrid size={18} />
+            <span>Back to Divisions</span>
           </Link>
           <button
             type="button"
