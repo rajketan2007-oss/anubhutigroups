@@ -8,7 +8,12 @@ export const ModalProvider = ({ children }) => {
 
   // Lightbox state
   const [lightboxOpen, setLightboxOpen] = useState(false);
-  const [lightboxData, setLightboxData] = useState({ imageUrl: '', caption: '' });
+  const [lightboxData, setLightboxData] = useState({
+    imageUrl: '',
+    caption: '',
+    images: [],
+    currentIndex: 0,
+  });
 
   const openQuoteModal = (division = 'General') => {
     setQuoteModalDivision(division);
@@ -19,9 +24,28 @@ export const ModalProvider = ({ children }) => {
     setQuoteModalOpen(false);
   };
 
-  const openLightbox = (imageUrl, caption = '') => {
-    setLightboxData({ imageUrl, caption });
+  const openLightbox = (imageUrl, caption = '', images = null, initialIndex = 0) => {
+    const galleryList = Array.isArray(images) && images.length > 0 ? images : [imageUrl];
+    const safeIndex = Math.max(0, Math.min(initialIndex, galleryList.length - 1));
+    setLightboxData({
+      imageUrl: galleryList[safeIndex] || imageUrl,
+      caption,
+      images: galleryList,
+      currentIndex: safeIndex,
+    });
     setLightboxOpen(true);
+  };
+
+  const setLightboxIndex = (index) => {
+    setLightboxData((prev) => {
+      if (!prev.images || prev.images.length === 0) return prev;
+      const wrapped = (index + prev.images.length) % prev.images.length;
+      return {
+        ...prev,
+        currentIndex: wrapped,
+        imageUrl: prev.images[wrapped],
+      };
+    });
   };
 
   const closeLightbox = () => {
@@ -38,6 +62,7 @@ export const ModalProvider = ({ children }) => {
         lightboxOpen,
         lightboxData,
         openLightbox,
+        setLightboxIndex,
         closeLightbox,
       }}
     >

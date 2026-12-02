@@ -65,7 +65,7 @@ const HERO_SLIDES = [
   },
 ];
 
-const AUTOPLAY_INTERVAL_MS = 3000;
+const AUTOPLAY_INTERVAL_MS = 1600;
 
 const HeroSlider = ({ openQuoteModal }) => {
   const [activeIndex, setActiveIndex] = useState(0);

@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 80" role="img" aria-label="Bank of India">
+  <rect x="24" y="14" width="72" height="52" rx="10" fill="#0072BC"/>
+  <path d="M52 24 L60 44 L76 24 L64 46 L72 60 L58 48 L44 58 L54 44 Z" fill="#F68B1F"/>
+  <polygon points="60,20 62.6,27.5 70.5,27.5 64.1,32.1 66.5,39.6 60,35 53.5,39.6 55.9,32.1 49.5,27.5 57.4,27.5" fill="#FDB913"/>
+  <text x="41" y="56" font-family="Arial, sans-serif" font-size="11" font-weight="800" fill="#FFFFFF" letter-spacing="0.5">BOI</text>
+</svg>

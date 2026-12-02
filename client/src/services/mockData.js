@@ -214,6 +214,38 @@ export const fallbackProjects = [
     createdAt: new Date('2024-11-20')
   },
   {
+    _id: 'proj-const-006',
+    title: 'Eklavya Model Residential School, Rasgovindpur',
+    division: 'Construction',
+    category: 'Institutional',
+    description: 'Turnkey institutional residential school campus featuring a grand pillared entrance portico with accessibility ramps, custom heritage archer mural facade, interlocking paved assembly courtyard, landscaped lawns, and a spacious dining & academic hall.',
+    location: 'Rasgovindpur, Mayurbhanj, Odisha',
+    year: '2025',
+    specs: ['Turnkey School Campus', 'Paved Assembly Courtyard', 'Accessible Ramp & Portico', 'Spacious Dining & Academic Hall'],
+    imageUrl: '/images/construction/eklavya-school-portico.jpg',
+    gallery: [
+      '/images/construction/eklavya-school-portico.jpg',
+      '/images/construction/eklavya-school-exterior.jpg',
+      '/images/construction/eklavya-school-courtyard.jpg',
+      '/images/construction/eklavya-school-hall.jpg'
+    ],
+    isFeatured: true,
+    createdAt: new Date('2025-03-01')
+  },
+  {
+    _id: 'proj-const-007',
+    title: 'Bank of India Regional Corporate Tower',
+    division: 'Construction',
+    category: 'Commercial',
+    description: 'Premier commercial banking headquarters constructed with terracotta stone cladding, vertical structural glazing, spacious BOI Seva customer atrium, and landscaped perimeter avenues.',
+    location: 'Commercial Business District, West Bengal',
+    year: '2025',
+    specs: ['Terracotta Facade Cladding', 'Reflective Curtain Glazing', 'BOI Seva Digital Atrium', 'Grade-A Corporate Infrastructure'],
+    imageUrl: '/images/construction/bank-of-india-tower.jpg',
+    isFeatured: true,
+    createdAt: new Date('2025-03-15')
+  },
+  {
     _id: 'proj-int-001',
     title: 'Grand Atrium Reception & Executive Welcome Galleria',
     division: 'Interiors',

@@ -68,7 +68,7 @@ const HOSPITALITY_SLIDES = [
   },
 ];
 
-const AUTOPLAY_INTERVAL_MS = 3000;
+const AUTOPLAY_INTERVAL_MS = 1600;
 
 const Hospitality = () => {
   const { openQuoteModal } = useModal();

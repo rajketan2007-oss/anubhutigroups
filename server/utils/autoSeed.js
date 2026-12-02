@@ -45,14 +45,15 @@ export const seedDatabaseIfEmpty = async () => {
       if (legacyProjCount > 0) {
         await Project.deleteMany(legacyProjQuery);
       }
-      const existingTitles = new Set((await Project.find({}, 'title')).map((p) => p.title));
-      const cleanProjects = sampleProjects
-        .filter((p) => !existingTitles.has(p.title))
-        .map(({ _id, ...rest }) => rest);
-      if (cleanProjects.length > 0) {
-        await Project.insertMany(cleanProjects);
-      }
-      console.log(`🌱 Synced ${cleanProjects.length} verified projects into MongoDB.`);
+    }
+
+    const existingTitles = new Set((await Project.find({}, 'title')).map((p) => p.title));
+    const missingProjects = sampleProjects
+      .filter((p) => !existingTitles.has(p.title))
+      .map(({ _id, ...rest }) => rest);
+    if (missingProjects.length > 0) {
+      await Project.insertMany(missingProjects);
+      console.log(`🌱 Synced ${missingProjects.length} new verified projects into MongoDB.`);
     }
 
     // Normalize category naming for Interiors executive suites

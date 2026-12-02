@@ -498,7 +498,7 @@
   visibility: hidden;
   pointer-events: none;
   z-index: 1;
-  transition: opacity 0.5s var(--ease-smooth), visibility 0s linear 0.5s;
+  transition: opacity 0.3s var(--ease-smooth), visibility 0s linear 0.3s;
 }
 
 .hero-slide.is-active {
@@ -506,7 +506,7 @@
   visibility: visible;
   pointer-events: auto;
   z-index: 2;
-  transition: opacity 0.5s var(--ease-smooth), visibility 0s linear 0s;
+  transition: opacity 0.3s var(--ease-smooth), visibility 0s linear 0s;
 }
 
 .hero-slide-bg-img {
@@ -517,8 +517,8 @@
   max-width: none;
   object-fit: cover;
   z-index: 1;
-  transform: scale(1.04);
-  transition: transform 6s ease-out;
+  transform: scale(1.03);
+  transition: transform 1.2s ease-out;
 }
 
 .hero-slide.is-active .hero-slide-bg-img {
@@ -544,9 +544,9 @@
 
 .hero-slide-content {
   max-width: 880px;
-  transform: translateY(14px);
+  transform: translateY(10px);
   opacity: 0;
-  transition: transform 0.45s var(--ease-out-expo), opacity 0.45s ease;
+  transition: transform 0.28s var(--ease-out-expo), opacity 0.28s ease;
 }
 
 .hero-slide.is-active .hero-slide-content {

@@ -18,6 +18,12 @@ export const CLIENTS = [
     link: null,
   },
   {
+    id: 'bank-of-india',
+    name: 'Bank of India',
+    logo: '/assets/clients/bank-of-india.svg',
+    link: null,
+  },
+  {
     id: 'icsi',
     name: 'ICSI',
     logo: '/assets/clients/icsi.svg',
