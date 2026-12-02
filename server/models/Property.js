@@ -84,7 +84,7 @@ const propertySchema = new mongoose.Schema(
     },
     status: {
       type: String,
-      enum: ['Available', 'Under Offer', 'Sold'],
+      enum: ['Available', 'Coming Soon', 'Under Offer', 'Sold'],
       default: 'Available',
     },
   },

@@ -59,7 +59,7 @@ const projectSchema = new mongoose.Schema(
     },
     completionStatus: {
       type: String,
-      enum: ['Completed', 'Ongoing', 'Upcoming'],
+      enum: ['Completed', 'Ongoing', 'In Progress', 'Upcoming'],
       default: 'Completed',
     },
   },

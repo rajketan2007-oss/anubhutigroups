@@ -17,6 +17,7 @@ import ProjectCard from '../components/ProjectCard';
 import FAQAccordion from '../components/FAQAccordion';
 import ContactForm from '../components/ContactForm';
 import Loader from '../components/Loader';
+import ClientsSection from '../components/ClientsSection';
 import { api } from '../services/api';
 import { fallbackProjects } from '../services/mockData';
 import { useModal } from '../context/ModalContext';
@@ -33,7 +34,7 @@ const Construction = () => {
 
     const fetchProjects = async () => {
       try {
-        const res = await api.getProjects({ division: 'Construction' });
+        const res = await api.getProjects({ division: 'Construction', limit: 50 });
         if (res && res.success && Array.isArray(res.data) && res.data.length > 0) {
           setProjects(res.data);
         } else {
@@ -170,7 +171,112 @@ const Construction = () => {
       />
 
       {/* =========================================================================
-          1. FIVE SPECIALIZED CONSTRUCTION SERVICES
+          1. CONSTRUCTION PROJECTS GALLERY WITH FILTERS
+          ========================================================================= */}
+      <section className="section" id="projects">
+        <div className="container">
+          <SectionHeading
+            badge="Project Archive"
+            title="Landmark Construction Deliverables"
+            subtitle="Explore our ongoing and successfully completed civil projects across NCR and industrial development corridors."
+          />
+
+          {/* Filter Tabs */}
+          <div
+            style={{
+              display: 'flex',
+              justifyContent: 'center',
+              gap: '0.75rem',
+              marginBottom: '3rem',
+              flexWrap: 'wrap',
+            }}
+          >
+            {['All', 'Commercial', 'Residential', 'Institutional'].map((tab) => (
+              <button
+                key={tab}
+                type="button"
+                onClick={() => setFilter(tab)}
+                className={`btn btn-sm ${filter === tab ? 'btn-primary' : 'btn-soft'}`}
+                style={{ minWidth: '110px' }}
+              >
+                {tab === 'All' ? `All Projects (${projects.length})` : `${tab} Works`}
+              </button>
+            ))}
+          </div>
+
+          {loading ? (
+            <Loader message="Loading construction project records..." />
+          ) : (
+            <div
+              style={{
+                display: 'grid',
+                gridTemplateColumns: 'repeat(auto-fit, minmax(340px, 1fr))',
+                gap: '2rem',
+              }}
+            >
+              {filteredProjects.map((project) => (
+                <ProjectCard key={project._id} project={project} />
+              ))}
+            </div>
+          )}
+        </div>
+      </section>
+
+      {/* =========================================================================
+          2. SIX-STEP CONSTRUCTION PROCESS
+          ========================================================================= */}
+      <section className="section section-white" id="process">
+        <div className="container">
+          <SectionHeading
+            badge="Methodology"
+            title="Our Six-Step Civil Engineering Lifecycle"
+            subtitle="A structured, transparent roadmap from raw terrain feasibility to certified structural handover."
+          />
+
+          <div
+            style={{
+              display: 'grid',
+              gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))',
+              gap: '2rem',
+            }}
+          >
+            {processSteps.map((step, idx) => (
+              <div
+                key={idx}
+                style={{
+                  backgroundColor: 'var(--bg)',
+                  padding: '2rem',
+                  borderRadius: 'var(--radius-lg)',
+                  border: '1px solid var(--border)',
+                  position: 'relative',
+                }}
+              >
+                <div
+                  style={{
+                    fontSize: '2.5rem',
+                    fontFamily: 'var(--font-heading)',
+                    fontWeight: 700,
+                    color: 'var(--accent)',
+                    lineHeight: 1,
+                    marginBottom: '0.75rem',
+                  }}
+                >
+                  {step.step}
+                </div>
+                <h4 style={{ fontSize: '1.2rem', color: 'var(--primary)', marginBottom: '0.5rem' }}>
+                  {step.title}
+                </h4>
+                <p style={{ fontSize: '0.9rem', color: 'var(--muted)', lineHeight: 1.6, margin: 0 }}>
+                  {step.desc}
+                </p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* =========================================================================
+          3. FIVE SPECIALIZED CONSTRUCTION SERVICES
           ========================================================================= */}
       <section className="section" id="services">
         <div className="container">
@@ -245,111 +351,6 @@ const Construction = () => {
       </section>
 
       {/* =========================================================================
-          2. SIX-STEP CONSTRUCTION PROCESS
-          ========================================================================= */}
-      <section className="section section-white" id="process">
-        <div className="container">
-          <SectionHeading
-            badge="Methodology"
-            title="Our Six-Step Civil Engineering Lifecycle"
-            subtitle="A structured, transparent roadmap from raw terrain feasibility to certified structural handover."
-          />
-
-          <div
-            style={{
-              display: 'grid',
-              gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))',
-              gap: '2rem',
-            }}
-          >
-            {processSteps.map((step, idx) => (
-              <div
-                key={idx}
-                style={{
-                  backgroundColor: 'var(--bg)',
-                  padding: '2rem',
-                  borderRadius: 'var(--radius-lg)',
-                  border: '1px solid var(--border)',
-                  position: 'relative',
-                }}
-              >
-                <div
-                  style={{
-                    fontSize: '2.5rem',
-                    fontFamily: 'var(--font-heading)',
-                    fontWeight: 700,
-                    color: 'var(--accent)',
-                    lineHeight: 1,
-                    marginBottom: '0.75rem',
-                  }}
-                >
-                  {step.step}
-                </div>
-                <h4 style={{ fontSize: '1.2rem', color: 'var(--primary)', marginBottom: '0.5rem' }}>
-                  {step.title}
-                </h4>
-                <p style={{ fontSize: '0.9rem', color: 'var(--muted)', lineHeight: 1.6, margin: 0 }}>
-                  {step.desc}
-                </p>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* =========================================================================
-          3. CONSTRUCTION PROJECTS GALLERY WITH FILTERS
-          ========================================================================= */}
-      <section className="section" id="projects">
-        <div className="container">
-          <SectionHeading
-            badge="Project Archive"
-            title="Landmark Construction Deliverables"
-            subtitle="Explore our ongoing and successfully completed civil projects across NCR and industrial development corridors."
-          />
-
-          {/* Filter Tabs */}
-          <div
-            style={{
-              display: 'flex',
-              justifyContent: 'center',
-              gap: '0.75rem',
-              marginBottom: '3rem',
-              flexWrap: 'wrap',
-            }}
-          >
-            {['All', 'Commercial', 'Residential', 'Institutional'].map((tab) => (
-              <button
-                key={tab}
-                type="button"
-                onClick={() => setFilter(tab)}
-                className={`btn btn-sm ${filter === tab ? 'btn-primary' : 'btn-soft'}`}
-                style={{ minWidth: '110px' }}
-              >
-                {tab === 'All' ? 'All Projects (5)' : `${tab} Works`}
-              </button>
-            ))}
-          </div>
-
-          {loading ? (
-            <Loader message="Loading construction project records..." />
-          ) : (
-            <div
-              style={{
-                display: 'grid',
-                gridTemplateColumns: 'repeat(auto-fit, minmax(340px, 1fr))',
-                gap: '2rem',
-              }}
-            >
-              {filteredProjects.map((project) => (
-                <ProjectCard key={project._id} project={project} />
-              ))}
-            </div>
-          )}
-        </div>
-      </section>
-
-      {/* =========================================================================
           4. MATERIALS & QUALITY ASSURANCE PROTOCOLS
           ========================================================================= */}
       <section className="section section-dark" id="quality">
@@ -417,6 +418,11 @@ const Construction = () => {
           </div>
         </div>
       </section>
+
+      {/* =========================================================================
+          4B. OUR CLIENTS SECTION
+          ========================================================================= */}
+      <ClientsSection />
 
       {/* =========================================================================
           5. ACCESSIBLE FAQ ACCORDION

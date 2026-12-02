@@ -26,6 +26,7 @@ import PropertyCard from '../components/PropertyCard';
 import FAQAccordion from '../components/FAQAccordion';
 import ContactForm from '../components/ContactForm';
 import Loader from '../components/Loader';
+import ClientsSection from '../components/ClientsSection';
 import { useModal } from '../context/ModalContext';
 import { api } from '../services/api';
 import { fallbackProperties } from '../services/mockData';
@@ -865,6 +866,11 @@ const Realtor = () => {
           </div>
         </div>
       </section>
+
+      {/* =========================================================================
+          5B. OUR CLIENTS SECTION
+          ========================================================================= */}
+      <ClientsSection />
 
       {/* =========================================================================
           6. FAQ ACCORDION

@@ -15,6 +15,7 @@ import ProjectCard from '../components/ProjectCard';
 import TestimonialSlider from '../components/TestimonialSlider';
 import ContactForm from '../components/ContactForm';
 import Loader from '../components/Loader';
+import ClientsSection from '../components/ClientsSection';
 import { api } from '../services/api';
 import { fallbackProjects, fallbackTestimonials } from '../services/mockData';
 import { useModal } from '../context/ModalContext';
@@ -33,7 +34,7 @@ const Interiors = () => {
     const fetchData = async () => {
       try {
         const [projRes, testRes] = await Promise.all([
-          api.getProjects({ division: 'Interiors' }),
+          api.getProjects({ division: 'Interiors', limit: 50 }),
           api.getTestimonials({ division: 'Interiors' }),
         ]);
         if (projRes && projRes.success && Array.isArray(projRes.data) && projRes.data.length > 0) {
@@ -163,9 +164,61 @@ const Interiors = () => {
       />
 
       {/* =========================================================================
-          1. FIVE INTERIOR SERVICES
+          1. PORTFOLIO GALLERY WITH CATEGORY FILTERS & LIGHTBOX
           ========================================================================= */}
-      <section className="section" id="services">
+      <section className="section" id="portfolio">
+        <div className="container">
+          <SectionHeading
+            badge="Design Gallery"
+            title="Curated Residential & Commercial Portfolio"
+            subtitle="Filter by space type to inspect our turnkey architectural aesthetics and fine detailing."
+          />
+
+          {/* Filters */}
+          <div
+            style={{
+              display: 'flex',
+              justifyContent: 'center',
+              gap: '0.75rem',
+              marginBottom: '3rem',
+              flexWrap: 'wrap',
+            }}
+          >
+            {['All', 'Corporate Atriums', 'Executive Suites', 'Auditoriums', 'Commercial Spaces'].map((tab) => (
+              <button
+                key={tab}
+                type="button"
+                onClick={() => setFilter(tab)}
+                className={`btn btn-sm ${filter === tab ? 'btn-primary' : 'btn-soft'}`}
+                style={{ minWidth: '120px' }}
+              >
+                {tab === 'All' ? `All Spaces (${projects.length})` : tab}
+              </button>
+            ))}
+          </div>
+
+          {loading ? (
+            <Loader message="Loading curated interior portfolio..." />
+          ) : (
+            <div
+              style={{
+                display: 'grid',
+                gridTemplateColumns: 'repeat(auto-fit, minmax(340px, 1fr))',
+                gap: '2rem',
+              }}
+            >
+              {filteredProjects.map((project) => (
+                <ProjectCard key={project._id} project={project} />
+              ))}
+            </div>
+          )}
+        </div>
+      </section>
+
+      {/* =========================================================================
+          2. FIVE INTERIOR SERVICES
+          ========================================================================= */}
+      <section className="section section-white" id="services">
         <div className="container">
           <SectionHeading
             badge="Tailored Concepts"
@@ -234,58 +287,6 @@ const Interiors = () => {
               );
             })}
           </div>
-        </div>
-      </section>
-
-      {/* =========================================================================
-          2. PORTFOLIO GALLERY WITH CATEGORY FILTERS & LIGHTBOX
-          ========================================================================= */}
-      <section className="section section-white" id="portfolio">
-        <div className="container">
-          <SectionHeading
-            badge="Design Gallery"
-            title="Curated Residential & Commercial Portfolio"
-            subtitle="Filter by space type to inspect our turnkey architectural aesthetics and fine detailing."
-          />
-
-          {/* Filters */}
-          <div
-            style={{
-              display: 'flex',
-              justifyContent: 'center',
-              gap: '0.75rem',
-              marginBottom: '3rem',
-              flexWrap: 'wrap',
-            }}
-          >
-            {['All', 'Corporate Atriums', 'Executive Suites', 'Auditoriums', 'Commercial Spaces'].map((tab) => (
-              <button
-                key={tab}
-                type="button"
-                onClick={() => setFilter(tab)}
-                className={`btn btn-sm ${filter === tab ? 'btn-primary' : 'btn-soft'}`}
-                style={{ minWidth: '120px' }}
-              >
-                {tab === 'All' ? 'All Spaces (14)' : tab}
-              </button>
-            ))}
-          </div>
-
-          {loading ? (
-            <Loader message="Loading curated interior portfolio..." />
-          ) : (
-            <div
-              style={{
-                display: 'grid',
-                gridTemplateColumns: 'repeat(auto-fit, minmax(340px, 1fr))',
-                gap: '2rem',
-              }}
-            >
-              {filteredProjects.map((project) => (
-                <ProjectCard key={project._id} project={project} />
-              ))}
-            </div>
-          )}
         </div>
       </section>
 
@@ -401,6 +402,11 @@ const Interiors = () => {
           <TestimonialSlider testimonials={testimonials} />
         </div>
       </section>
+
+      {/* =========================================================================
+          5B. OUR CLIENTS SECTION
+          ========================================================================= */}
+      <ClientsSection bgClass="clients-section-ivory" />
 
       {/* =========================================================================
           6. FREE DESIGN CONSULTATION FORM

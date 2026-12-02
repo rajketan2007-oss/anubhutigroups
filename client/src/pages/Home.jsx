@@ -16,6 +16,8 @@ import {
 import SectionHeading from '../components/SectionHeading';
 import ProjectCard from '../components/ProjectCard';
 import TestimonialSlider from '../components/TestimonialSlider';
+import HeroSlider from '../components/HeroSlider';
+import ClientsSection from '../components/ClientsSection';
 import { useModal } from '../context/ModalContext';
 import { api } from '../services/api';
 import { fallbackProjects, fallbackTestimonials } from '../services/mockData';
@@ -85,87 +87,9 @@ const Home = () => {
   return (
     <div>
       {/* =========================================================================
-          1. FULL-SCREEN LUXURY HERO
+          1. FULL-SCREEN LUXURY HERO SLIDER (4 DIVISIONS)
           ========================================================================= */}
-      <section
-        style={{
-          position: 'relative',
-          minHeight: '88vh',
-          display: 'flex',
-          alignItems: 'center',
-          backgroundColor: 'var(--primary)',
-          color: 'var(--white)',
-          padding: 'clamp(3.5rem, 7vw, 6rem) 0',
-          overflow: 'hidden',
-        }}
-      >
-        {/* Architectural Image & Gradient Background */}
-        <div
-          style={{
-            position: 'absolute',
-            top: 0,
-            left: 0,
-            right: 0,
-            bottom: 0,
-            backgroundImage: `linear-gradient(135deg, rgba(31, 61, 54, 0.95) 0%, rgba(31, 61, 54, 0.82) 50%, rgba(184, 147, 90, 0.3) 100%), url('https://images.unsplash.com/photo-1541971875076-8f970d573be6?auto=format&fit=crop&w=1920&q=80')`,
-            backgroundSize: 'cover',
-            backgroundPosition: 'center',
-            zIndex: 1,
-          }}
-        />
-
-        <div className="container" style={{ position: 'relative', zIndex: 2 }}>
-          <div style={{ maxWidth: '880px' }}>
-            <span className="badge badge-gold" style={{ marginBottom: '1.25rem' }}>
-              Premier Indian Infrastructure Conglomerate
-            </span>
-
-            <h1
-              style={{
-                color: 'var(--white)',
-                fontSize: 'clamp(2.7rem, 5.5vw, 4.4rem)',
-                lineHeight: 1.12,
-                fontWeight: 600,
-                letterSpacing: '-0.02em',
-                marginBottom: '1.5rem',
-              }}
-            >
-              Building Trust. <br />
-              <span style={{ color: 'var(--accent)', fontStyle: 'italic' }}>Creating Spaces.</span> <br />
-              Delivering Dreams.
-            </h1>
-
-            <p
-              style={{
-                color: '#D1DAD5',
-                fontSize: 'clamp(1.05rem, 1.8vw, 1.25rem)',
-                lineHeight: 1.65,
-                marginBottom: '2.5rem',
-                maxWidth: '720px',
-              }}
-            >
-              Anubhuti Group of Companies integrates three industry-leading verticals—
-              <strong> Anubhuti Construction</strong>, <strong>Anubhuti Realtor</strong>, and{' '}
-              <strong>Anubhuti Interiors</strong>. Delivering landmark civil infrastructure, verified premium real estate, and bespoke turnkey interior spaces.
-            </p>
-
-            <div className="hero-cta-group" style={{ display: 'flex', flexWrap: 'wrap', gap: '1rem' }}>
-              <button
-                type="button"
-                className="btn btn-gold btn-lg"
-                onClick={() => openQuoteModal('General')}
-              >
-                <span>Request a Consultation</span>
-                <ArrowRight size={18} />
-              </button>
-
-              <a href="#divisions" className="btn btn-outline-white btn-lg">
-                <span>Explore Divisions</span>
-              </a>
-            </div>
-          </div>
-        </div>
-      </section>
+      <HeroSlider openQuoteModal={openQuoteModal} />
 
       {/* =========================================================================
           2. THREE BUSINESS DIVISIONS
@@ -327,6 +251,11 @@ const Home = () => {
           </div>
         </div>
       </section>
+
+      {/* =========================================================================
+          2B. OUR CLIENTS SECTION (JUST BELOW DIVISIONS)
+          ========================================================================= */}
+      <ClientsSection />
 
       {/* =========================================================================
           3. ANIMATED STATISTICS COUNTER STRIP

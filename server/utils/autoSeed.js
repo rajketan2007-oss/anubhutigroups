@@ -7,21 +7,59 @@ import { sampleProperties, sampleProjects, sampleTestimonials, sampleEnquiries }
 
 export const seedDatabaseIfEmpty = async () => {
   try {
-    // 1. Seed Properties
+    // 1. Seed or Refresh Properties (upgrade legacy Unsplash sample records cleanly)
     const propCount = await Property.countDocuments();
-    if (propCount === 0) {
-      const cleanProps = sampleProperties.map(({ _id, ...rest }) => rest);
-      await Property.insertMany(cleanProps);
-      console.log(`🌱 Auto-seeded ${cleanProps.length} verified sample properties into MongoDB.`);
+    const legacyPropQuery = {
+      $or: [
+        { imageUrl: /^https:\/\/images\.unsplash\.com\// },
+        { description: /\[Sample Property Listing\]/ },
+      ],
+    };
+    const legacyPropCount = await Property.countDocuments(legacyPropQuery);
+
+    if (propCount === 0 || legacyPropCount > 0) {
+      if (legacyPropCount > 0) {
+        await Property.deleteMany(legacyPropQuery);
+      }
+      const existingTitles = new Set((await Property.find({}, 'title')).map((p) => p.title));
+      const cleanProps = sampleProperties
+        .filter((p) => !existingTitles.has(p.title))
+        .map(({ _id, ...rest }) => rest);
+      if (cleanProps.length > 0) {
+        await Property.insertMany(cleanProps);
+      }
+      console.log(`🌱 Synced ${cleanProps.length} verified properties into MongoDB.`);
     }
 
-    // 2. Seed Projects
+    // 2. Seed or Refresh Projects (upgrade legacy Unsplash sample records cleanly)
     const projCount = await Project.countDocuments();
-    if (projCount === 0) {
-      const cleanProjects = sampleProjects.map(({ _id, ...rest }) => rest);
-      await Project.insertMany(cleanProjects);
-      console.log(`🌱 Auto-seeded ${cleanProjects.length} verified sample projects into MongoDB.`);
+    const legacyProjQuery = {
+      $or: [
+        { imageUrl: /^https:\/\/images\.unsplash\.com\// },
+        { description: /\[Sample (Construction|Interior) Project\]/ },
+      ],
+    };
+    const legacyProjCount = await Project.countDocuments(legacyProjQuery);
+
+    if (projCount === 0 || legacyProjCount > 0) {
+      if (legacyProjCount > 0) {
+        await Project.deleteMany(legacyProjQuery);
+      }
+      const existingTitles = new Set((await Project.find({}, 'title')).map((p) => p.title));
+      const cleanProjects = sampleProjects
+        .filter((p) => !existingTitles.has(p.title))
+        .map(({ _id, ...rest }) => rest);
+      if (cleanProjects.length > 0) {
+        await Project.insertMany(cleanProjects);
+      }
+      console.log(`🌱 Synced ${cleanProjects.length} verified projects into MongoDB.`);
     }
+
+    // Normalize category naming for Interiors executive suites
+    await Project.updateMany(
+      { division: 'Interiors', category: 'Executive Offices' },
+      { $set: { category: 'Executive Suites' } }
+    );
 
     // 3. Seed Testimonials
     const testCount = await Testimonial.countDocuments();

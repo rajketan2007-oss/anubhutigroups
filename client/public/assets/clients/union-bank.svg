@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 80" role="img" aria-label="Union Bank of India">
+  <rect x="30" y="14" width="60" height="52" rx="10" fill="#C8102E"/>
+  <path d="M45 26 V42 C45 50 51 54 60 54 C69 54 75 50 75 42 V26" fill="none" stroke="#FFFFFF" stroke-width="6" stroke-linecap="round"/>
+  <path d="M52 26 V40 C52 44.5 55.5 47 60 47 C64.5 47 68 44.5 68 40 V26" fill="none" stroke="#00338D" stroke-width="4" stroke-linecap="round"/>
+</svg>
