@@ -5,16 +5,18 @@ import { ArrowRight, ChevronLeft, ChevronRight, Sparkles } from 'lucide-react';
 const HERO_SLIDES = [
   {
     id: 'construction',
-    division: 'Anubhuti Construction',
-    headingPrimary: 'Building Trust.',
-    headingAccent: 'Strong Foundations.',
+    division: 'Anubhuti Group of Companies • Est. 2002',
+    headingPrimary: 'Anubhuti Construction.',
+    headingAccent: 'We Assure Quality, Safety & Reliability.',
     description:
-      'Landmark civil infrastructure delivered with precision, safety and on-time execution.',
+      'Professionally managed Civil, Mechanical, Electrical & Structural construction firm delivering institutional, PSU banking, and industrial infrastructure across India.',
     image: '/images/hero/construction.webp',
-    imageAlt: 'Modern high-rise glass tower construction site by Anubhuti Construction',
+    imageAlt: 'Anubhuti Construction civil and structural infrastructure project',
     imagePosition: 'center center',
     modalDivision: 'Construction',
-    exploreHref: '/construction',
+    ctaPrimaryLabel: 'Get a Quote',
+    ctaSecondaryLabel: 'View Projects',
+    exploreHref: '/construction#projects',
     isExternalHash: false,
     comingSoon: false,
   },
@@ -24,11 +26,13 @@ const HERO_SLIDES = [
     headingPrimary: 'Creating Spaces.',
     headingAccent: 'Finding Homes.',
     description:
-      'Verified premium properties and transparent guidance for buyers, sellers and investors.',
-    image: '/images/hero/realtor.webp',
-    imageAlt: 'Premium luxury residential villa exterior by Anubhuti Realtor',
+      'Property buying, selling, leasing, land & plot advisory, and real estate consultation.',
+    image: '/images/realtor/regal-sanctuary.jpg',
+    imageAlt: 'Regal Sanctuary residential towers showcase by Anubhuti Realtor',
     imagePosition: 'center center',
     modalDivision: 'Realtor',
+    ctaPrimaryLabel: 'Get a Quote',
+    ctaSecondaryLabel: 'Explore Realtor',
     exploreHref: '/realtor',
     isExternalHash: false,
     comingSoon: false,
@@ -39,11 +43,13 @@ const HERO_SLIDES = [
     headingPrimary: 'Designing Interiors.',
     headingAccent: 'Delivering Dreams.',
     description:
-      'Bespoke turnkey interior spaces, from concept and design to the final finishing touch.',
-    image: '/images/hero/interiors.webp',
-    imageAlt: 'Elegant luxury modern interior lounge designed by Anubhuti Interiors',
+      'Residential & commercial interiors, modular kitchens, lighting, custom furniture & turnkey fit-outs.',
+    image: '/images/interiors/completed/institutional-reception-1.webp',
+    imageAlt: 'Anubhuti Interiors bespoke institutional reception and lounge interior',
     imagePosition: 'center 62%',
     modalDivision: 'Interiors',
+    ctaPrimaryLabel: 'Get a Quote',
+    ctaSecondaryLabel: 'Explore Interiors',
     exploreHref: '/interiors',
     isExternalHash: false,
     comingSoon: false,
@@ -51,21 +57,23 @@ const HERO_SLIDES = [
   {
     id: 'hospitality',
     division: 'Anubhuti World Class Hospitality',
-    headingPrimary: 'A New Standard',
-    headingAccent: 'of Hospitality.',
+    headingPrimary: 'World Class Hospitality.',
+    headingAccent: 'Coming Soon.',
     description:
-      'Something exceptional is on its way. Anubhuti Hospitality will bring world-class comfort and service. Stay tuned.',
+      'An upcoming hospitality venture from Anubhuti Group of Companies built on our heritage of quality, safety, and reliability.',
     image: '/images/hero/hospitality.webp',
-    imageAlt: 'Refined hotel suite corridor for upcoming Anubhuti World Class Hospitality',
+    imageAlt: 'Anubhuti World Class Hospitality upcoming division',
     imagePosition: 'center center',
-    modalDivision: 'General',
-    exploreHref: '#divisions',
-    isExternalHash: true,
+    modalDivision: 'Other',
+    ctaPrimaryLabel: 'Get a Quote',
+    ctaSecondaryLabel: 'Explore Hospitality',
+    exploreHref: '/hospitality',
+    isExternalHash: false,
     comingSoon: true,
   },
 ];
 
-const AUTOPLAY_INTERVAL_MS = 1600;
+const AUTOPLAY_INTERVAL_MS = 2000;
 
 const HeroSlider = ({ openQuoteModal }) => {
   const [activeIndex, setActiveIndex] = useState(0);
@@ -227,7 +235,7 @@ const HeroSlider = ({ openQuoteModal }) => {
                       tabIndex={isActive ? 0 : -1}
                       onClick={() => openQuoteModal(slide.modalDivision)}
                     >
-                      <span>Request a Consultation</span>
+                      <span>{slide.ctaPrimaryLabel || 'Get a Quote'}</span>
                       <ArrowRight size={18} />
                     </button>
 
@@ -237,7 +245,7 @@ const HeroSlider = ({ openQuoteModal }) => {
                         className="btn btn-outline-white btn-lg"
                         tabIndex={isActive ? 0 : -1}
                       >
-                        <span>Explore Divisions</span>
+                        <span>{slide.ctaSecondaryLabel || 'View Projects'}</span>
                       </a>
                     ) : (
                       <Link
@@ -245,7 +253,7 @@ const HeroSlider = ({ openQuoteModal }) => {
                         className="btn btn-outline-white btn-lg"
                         tabIndex={isActive ? 0 : -1}
                       >
-                        <span>Explore Divisions</span>
+                        <span>{slide.ctaSecondaryLabel || 'View Projects'}</span>
                       </Link>
                     )}
                   </div>

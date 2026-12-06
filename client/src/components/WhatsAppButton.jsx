@@ -1,15 +1,15 @@
 import React from 'react';
 import { MessageCircle } from 'lucide-react';
+import { buildWhatsAppUrl } from '../data/company';
 
 const WhatsAppButton = () => {
-  const phoneNumber = import.meta.env.VITE_WHATSAPP_NUMBER || '917908880693';
-  const textMessage = encodeURIComponent(
-    'Hello Anubhuti Group, I would like to inquire about your Construction, Realty, or Interior services.'
+  const href = buildWhatsAppUrl(
+    'Hello Anubhuti Group, I would like to inquire about your Construction, Realtor, or Interior services.'
   );
 
   return (
     <a
-      href={`https://wa.me/${phoneNumber}?text=${textMessage}`}
+      href={href}
       target="_blank"
       rel="noopener noreferrer"
       className="btn-whatsapp"
@@ -22,4 +22,3 @@ const WhatsAppButton = () => {
 };
 
 export default WhatsAppButton;
-

@@ -2,8 +2,10 @@ import React, { useState, useEffect } from 'react';
 import { X, Send, CheckCircle2, AlertCircle, Loader2, MessageCircle } from 'lucide-react';
 import { useModal } from '../context/ModalContext';
 import { api } from '../services/api';
-
-const WHATSAPP_NUMBER = '917908880693';
+import {
+  COMPANY_CONTACT,
+  buildWhatsAppUrl,
+} from '../data/company';
 
 const QuoteModal = () => {
   const { quoteModalOpen, quoteModalDivision, closeQuoteModal } = useModal();
@@ -79,7 +81,7 @@ const QuoteModal = () => {
     try {
       const cleanPhone = formData.phone.replace(/^(\+91|0|\s|-)+/, '');
 
-      // Format WhatsApp message to send all quote details to 8252109615
+      // Format WhatsApp message via centralized config
       const waMessage =
 `*✨ ANUBHUTI GROUP - GET A QUOTE / PRIORITY CONSULTATION ✨*
 ━━━━━━━━━━━━━━━━━━━━━
@@ -93,7 +95,7 @@ ${formData.message.trim()}
 🌐 *Source:* Web Portal (Get a Quote)
 ⏰ *Time:* ${new Date().toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' })}`;
 
-      const waUrl = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(waMessage)}`;
+      const waUrl = buildWhatsAppUrl(waMessage);
       setWhatsAppUrl(waUrl);
 
       // Attempt immediate redirection to WhatsApp
@@ -153,7 +155,7 @@ ${formData.message.trim()}
             <CheckCircle2 size={54} color="var(--success)" style={{ margin: '0 auto 1rem' }} />
             <h4 style={{ color: 'var(--primary)', marginBottom: '0.5rem' }}>Consultation Request Submitted!</h4>
             <p style={{ color: 'var(--text)', fontSize: '0.95rem', marginBottom: '1.25rem' }}>
-              Thank you! Your quote request has been recorded. Tap below to send these exact details directly to our WhatsApp number <strong>7908880693</strong>.
+              Thank you! Your quote request has been recorded. Tap below to send these exact details directly via WhatsApp (<strong>{COMPANY_CONTACT.whatsappDisplay}</strong>).
             </p>
 
             {whatsAppUrl && (
@@ -179,7 +181,7 @@ ${formData.message.trim()}
                   }}
                 >
                   <MessageCircle size={22} />
-                  <span>Open WhatsApp to Send Details (7908880693)</span>
+                  <span>Open WhatsApp ({COMPANY_CONTACT.whatsappDisplay})</span>
                 </a>
                 <p style={{ fontSize: '0.82rem', color: 'var(--muted)', marginTop: '0.45rem' }}>
                   Click to open WhatsApp directly with all details pre-filled.

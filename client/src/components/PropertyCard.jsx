@@ -22,7 +22,7 @@ const PropertyCard = ({ property }) => {
           loading="lazy"
           onError={(e) => {
             e.currentTarget.onerror = null;
-            e.currentTarget.src = 'https://images.unsplash.com/photo-1613977257363-707ba9348227?auto=format&fit=crop&w=1200&q=80';
+            e.currentTarget.style.display = 'none';
           }}
           style={{
             width: '100%',

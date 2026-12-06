@@ -112,17 +112,39 @@ const TestimonialSlider = ({ testimonials = [] }) => {
         }}
       >
         <div style={{ display: 'flex', alignItems: 'center', gap: '1rem' }}>
-          <img
-            src={active.avatarUrl || 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=150&q=80'}
-            alt={active.clientName}
-            style={{
-              width: '56px',
-              height: '56px',
-              borderRadius: '50%',
-              objectFit: 'cover',
-              border: '2px solid var(--accent)',
-            }}
-          />
+          {active.avatarUrl ? (
+            <img
+              src={active.avatarUrl}
+              alt={active.clientName}
+              style={{
+                width: '56px',
+                height: '56px',
+                borderRadius: '50%',
+                objectFit: 'cover',
+                border: '2px solid var(--accent)',
+              }}
+            />
+          ) : (
+            <div
+              style={{
+                width: '56px',
+                height: '56px',
+                borderRadius: '50%',
+                backgroundColor: 'var(--primary)',
+                color: 'var(--accent)',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                fontFamily: 'var(--font-heading)',
+                fontWeight: 700,
+                fontSize: '1.2rem',
+                border: '2px solid var(--accent)',
+              }}
+              aria-hidden="true"
+            >
+              {(active.clientName || 'AG').slice(0, 2).toUpperCase()}
+            </div>
+          )}
           <div>
             <h4 style={{ fontSize: '1.1rem', color: 'var(--primary)', marginBottom: '2px' }}>
               {active.clientName}

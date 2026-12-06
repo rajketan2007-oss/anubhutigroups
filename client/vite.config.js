@@ -6,40 +6,83 @@ import react from '@vitejs/plugin-react';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
-function clientLogosManifestPlugin() {
-  const virtualModuleId = 'virtual:client-logos';
-  const resolvedVirtualModuleId = '\0' + virtualModuleId;
-  const clientsDir = path.resolve(__dirname, 'public/assets/clients');
+function publicAssetManifestPlugin() {
+  const virtualLogosId = 'virtual:client-logos';
+  const resolvedLogosId = '\0' + virtualLogosId;
+  const virtualManifestId = 'virtual:public-manifest';
+  const resolvedManifestId = '\0' + virtualManifestId;
 
-  const getAvailableLogos = () => {
+  const publicRoot = path.resolve(__dirname, 'public');
+  const legacyClientsDir = path.join(publicRoot, 'assets', 'clients');
+  const clientsDir = path.join(publicRoot, 'images', 'clients');
+  const teamDir = path.join(publicRoot, 'images', 'team');
+  const realtorDir = path.join(publicRoot, 'images', 'realtor');
+  const interiorsCompletedDir = path.join(publicRoot, 'images', 'interiors', 'completed');
+  const interiorsOngoingDir = path.join(publicRoot, 'images', 'interiors', 'ongoing');
+  const constructionOngoingDir = path.join(publicRoot, 'images', 'construction', 'ongoing');
+  const constructionCompletedDir = path.join(publicRoot, 'images', 'construction', 'completed');
+
+  const scanImages = (dirPath, urlPrefix) => {
     try {
-      if (!fs.existsSync(clientsDir)) return [];
+      if (!fs.existsSync(dirPath)) return [];
       return fs
-        .readdirSync(clientsDir)
+        .readdirSync(dirPath)
         .filter((file) => /\.(png|jpe?g|webp|svg|avif)$/i.test(file))
-        .map((file) => `/assets/clients/${file}`);
+        .sort()
+        .map((file) => `${urlPrefix}/${file}`);
     } catch {
       return [];
     }
   };
 
+  const getManifest = () => ({
+    clientLogos: [
+      ...scanImages(clientsDir, '/images/clients'),
+      ...scanImages(legacyClientsDir, '/assets/clients'),
+    ],
+    teamPhotos: scanImages(teamDir, '/images/team'),
+    realtorImages: scanImages(realtorDir, '/images/realtor'),
+    interiorCompletedImages: scanImages(interiorsCompletedDir, '/images/interiors/completed'),
+    interiorOngoingImages: scanImages(interiorsOngoingDir, '/images/interiors/ongoing'),
+    constructionOngoingImages: scanImages(constructionOngoingDir, '/images/construction/ongoing'),
+    constructionCompletedImages: scanImages(constructionCompletedDir, '/images/construction/completed'),
+  });
+
+  const watchedDirs = [
+    legacyClientsDir,
+    clientsDir,
+    teamDir,
+    realtorDir,
+    interiorsCompletedDir,
+    interiorsOngoingDir,
+    constructionOngoingDir,
+    constructionCompletedDir,
+  ];
+
   return {
-    name: 'client-logos-manifest',
+    name: 'public-asset-manifest',
     resolveId(id) {
-      if (id === virtualModuleId) return resolvedVirtualModuleId;
+      if (id === virtualLogosId) return resolvedLogosId;
+      if (id === virtualManifestId) return resolvedManifestId;
       return null;
     },
     load(id) {
-      if (id === resolvedVirtualModuleId) {
-        return `export const availableClientLogos = ${JSON.stringify(getAvailableLogos())};`;
+      if (id === resolvedLogosId) {
+        const manifest = getManifest();
+        return `export const availableClientLogos = ${JSON.stringify(manifest.clientLogos)};`;
+      }
+      if (id === resolvedManifestId) {
+        return `export const publicManifest = ${JSON.stringify(getManifest())};`;
       }
       return null;
     },
     configureServer(server) {
       const handleFileChange = (filePath) => {
-        if (filePath.startsWith(clientsDir)) {
-          const mod = server.moduleGraph.getModuleById(resolvedVirtualModuleId);
-          if (mod) server.moduleGraph.invalidateModule(mod);
+        if (watchedDirs.some((dir) => filePath.startsWith(dir))) {
+          [resolvedLogosId, resolvedManifestId].forEach((id) => {
+            const mod = server.moduleGraph.getModuleById(id);
+            if (mod) server.moduleGraph.invalidateModule(mod);
+          });
           server.ws.send({ type: 'full-reload' });
         }
       };
@@ -50,7 +93,7 @@ function clientLogosManifestPlugin() {
 }
 
 export default defineConfig({
-  plugins: [react(), clientLogosManifestPlugin()],
+  plugins: [react(), publicAssetManifestPlugin()],
   server: {
     port: 5173,
     host: true,

@@ -1,30 +1,55 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { Landmark } from 'lucide-react';
+import { Building2 } from 'lucide-react';
 import { availableClientLogos } from 'virtual:client-logos';
 import SectionHeading from './SectionHeading';
-import { CLIENTS } from '../config/clients';
+import { CORE_CLIENTS } from '../data/company';
 
 const resolveClientLogo = (client) => {
   const candidates = [client.logo, client.fallbackLogo].filter(Boolean);
   for (const src of candidates) {
-    if (!src.startsWith('/assets/clients/') || availableClientLogos.includes(src)) {
+    if (
+      (!src.startsWith('/assets/clients/') && !src.startsWith('/images/clients/')) ||
+      availableClientLogos.includes(src)
+    ) {
       return src;
     }
   }
   return null;
 };
 
+const getInitials = (name = '') => {
+  const parenMatch = name.match(/\(([A-Z0-9-]{2,8})\)/);
+  if (parenMatch) return parenMatch[1];
+
+  const firstToken = name.trim().split(/[\s-]+/)[0];
+  if (firstToken && /^[A-Z0-9]{2,6}$/.test(firstToken)) {
+    return firstToken.slice(0, 5);
+  }
+
+  const words = name
+    .replace(/\(.*?\)/g, '')
+    .trim()
+    .split(/\s+/)
+    .filter(Boolean);
+  if (words.length === 1) return words[0].slice(0, 5).toUpperCase();
+  return words
+    .slice(0, 3)
+    .map((w) => w[0])
+    .join('')
+    .toUpperCase();
+};
+
 const ClientCard = ({ client, isSingle = false }) => {
   const [imgFailed, setImgFailed] = useState(false);
   const resolvedLogo = resolveClientLogo(client);
-  const showPlaceholder = !resolvedLogo || imgFailed;
+  const showTextTile = !resolvedLogo || imgFailed;
 
   const cardInner = (
     <div className="client-card-inner">
       <div className="client-logo-box">
-        {showPlaceholder ? (
-          <div className="client-logo-placeholder" aria-hidden="true">
-            <Landmark size={24} className="client-placeholder-icon" />
+        {showTextTile ? (
+          <div className="client-logo-placeholder client-logo-text-tile" aria-hidden="true">
+            <span className="client-tile-monogram">{getInitials(client.name)}</span>
           </div>
         ) : (
           <img
@@ -64,7 +89,15 @@ const ClientCard = ({ client, isSingle = false }) => {
   );
 };
 
-const ClientsSection = ({ clients = CLIENTS, bgClass = 'section-white' }) => {
+const ClientsSection = ({
+  clients = CORE_CLIENTS,
+  projectClients = [],
+  badge = 'Trusted Partnerships',
+  title = 'Our Clients',
+  subtitle = 'Serving leading public-sector undertakings, nationalised banks, statutory institutions, and private developers across India.',
+  bgClass = 'section-white',
+  layout = 'marquee',
+}) => {
   const sectionRef = useRef(null);
   const [isVisible, setIsVisible] = useState(false);
 
@@ -91,7 +124,7 @@ const ClientsSection = ({ clients = CLIENTS, bgClass = 'section-white' }) => {
           }
         });
       },
-      { threshold: 0.15 }
+      { threshold: 0.1 }
     );
 
     observer.observe(el);
@@ -112,13 +145,15 @@ const ClientsSection = ({ clients = CLIENTS, bgClass = 'section-white' }) => {
       aria-labelledby="our-clients-heading"
     >
       <div className="container">
-        <SectionHeading
-          badge="Trusted Partnerships"
-          title="Our Clients"
-          subtitle="Proudly serving esteemed public-sector banks, statutory institutions, corporate leaders, and private patrons across India."
-        />
+        <SectionHeading badge={badge} title={title} subtitle={subtitle} />
 
-        {isSingleClient ? (
+        {layout === 'grid' ? (
+          <div className="clients-uniform-grid" aria-label="Client directory">
+            {clients.map((client, idx) => (
+              <ClientCard client={client} key={`${client.id || client.name}-${idx}`} />
+            ))}
+          </div>
+        ) : isSingleClient ? (
           <div className="clients-single-wrap">
             <ClientCard client={clients[0]} isSingle={true} />
           </div>
@@ -138,6 +173,22 @@ const ClientsSection = ({ clients = CLIENTS, bgClass = 'section-white' }) => {
                 >
                   <ClientCard client={client} />
                 </div>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {projectClients && projectClients.length > 0 && (
+          <div className="project-clients-subblock">
+            <div className="project-clients-label">
+              <Building2 size={15} color="var(--accent)" />
+              <span>Project Clients &amp; Commissioning Authorities</span>
+            </div>
+            <div className="project-clients-pills">
+              {projectClients.map((pc) => (
+                <span key={pc.id || pc.name} className="project-client-pill">
+                  {pc.name}
+                </span>
               ))}
             </div>
           </div>

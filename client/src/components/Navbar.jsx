@@ -11,7 +11,12 @@ import {
   ChevronDown,
 } from 'lucide-react';
 import { useModal } from '../context/ModalContext';
-import { DIVISIONS_META } from '../data/projects';
+import {
+  COMPANY_CONTACT,
+  COMPANY_PROFILE,
+  DIVISIONS_META,
+  buildWhatsAppUrl,
+} from '../data/company';
 
 const Navbar = () => {
   const [scrolled, setScrolled] = useState(false);
@@ -112,20 +117,31 @@ const Navbar = () => {
           <div className="top-bar-contacts">
             <span className="top-bar-item">
               <Phone size={13} color="var(--accent)" />
-              <a href="tel:+917908880693">+91 7908880693</a>
+              <a href={COMPANY_CONTACT.primaryPhone.href}>
+                {COMPANY_CONTACT.primaryPhone.display}
+              </a>
             </span>
             <span className="top-bar-item">
               <Mail size={13} color="var(--accent)" />
-              <a href="mailto:anubhutigroup@gmail.com">anubhutigroup@gmail.com</a>
+              <a href={COMPANY_CONTACT.primaryEmail.href}>
+                {COMPANY_CONTACT.primaryEmail.display}
+              </a>
             </span>
             <span className="top-bar-item">
               <MapPin size={13} color="var(--accent)" />
-              <span>Kolkata (Salt Lake Sector 5) • Durgapur (Sepco)</span>
+              <span>Durgapur (Regd. &amp; Corr.) • Kolkata Office</span>
             </span>
           </div>
           <div className="top-bar-social">
+            {COMPANY_CONTACT.socialLinks
+              .filter((s) => Boolean(s.url))
+              .map((s) => (
+                <a key={s.id} href={s.url} target="_blank" rel="noopener noreferrer">
+                  {s.label}
+                </a>
+              ))}
             <span style={{ fontSize: '0.75rem', color: 'var(--accent)', display: 'flex', alignItems: 'center', gap: '4px' }}>
-              <ShieldCheck size={13} /> ISO 9001:2015 & RERA Compliant
+              <ShieldCheck size={13} /> {COMPANY_PROFILE.tagline}
             </span>
           </div>
         </div>
@@ -135,7 +151,7 @@ const Navbar = () => {
       <header className={`site-header ${scrolled ? 'scrolled' : ''}`}>
         <div className="container navbar">
           {/* Brand Logo */}
-          <Link to="/" className="brand-logo" aria-label="Anubhuti Group of Companies Home">
+          <Link to="/" className="brand-logo" aria-label={`${COMPANY_PROFILE.groupName} Home`}>
             <div className="brand-symbol">A</div>
             <div className="brand-text">
               <span className="brand-title">ANUBHUTI GROUP</span>
@@ -318,7 +334,7 @@ const Navbar = () => {
           {/* Quick Contact Touch Links */}
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.5rem', marginTop: '0.25rem' }}>
             <a
-              href="tel:+917908880693"
+              href={COMPANY_CONTACT.primaryPhone.href}
               className="btn btn-soft btn-sm"
               style={{ minHeight: '44px', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '6px', fontSize: '0.85rem' }}
             >
@@ -326,9 +342,9 @@ const Navbar = () => {
               <span>Call Us</span>
             </a>
             <a
-              href="https://wa.me/917908880693?text=Hello%20Anubhuti%20Group%2C%20I%20would%20like%20to%20inquire%20about%20your%20services."
+              href={buildWhatsAppUrl('Hello Anubhuti Group, I would like to inquire about your services.')}
               target="_blank"
-              rel="noreferrer"
+              rel="noopener noreferrer"
               className="btn btn-soft btn-sm"
               style={{ minHeight: '44px', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '6px', fontSize: '0.85rem' }}
             >
@@ -338,7 +354,7 @@ const Navbar = () => {
           </div>
 
           <div style={{ fontSize: '0.78rem', color: 'var(--muted)', textAlign: 'center', marginTop: '0.5rem' }}>
-            Kolkata (Salt Lake Sec 5) • Durgapur (Sepco) • All Rights Reserved
+            Durgapur (SEPCO Township) • Kolkata (Koikhali) • Est. {COMPANY_PROFILE.establishedYear}
           </div>
         </div>
       </aside>

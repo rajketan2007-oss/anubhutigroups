@@ -1,585 +1,397 @@
 import React, { useState, useEffect } from 'react';
-import { Link, useLocation } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 import {
-  HardHat,
-  Building2,
-  Paintbrush,
-  Sparkles,
   ArrowRight,
-  Shield,
-  Award,
+  ShieldCheck,
+  Wrench,
   Clock,
-  CheckCircle,
-  Users,
-  Compass,
-  ArrowUpRight,
+  Cpu,
+  MapPin,
+  Calendar,
+  Sparkles,
+  CheckCircle2,
+  Phone,
+  MessageCircle,
+  Images,
+  HardHat,
 } from 'lucide-react';
-import SectionHeading from '../components/SectionHeading';
-import ProjectCard from '../components/ProjectCard';
-import TestimonialSlider from '../components/TestimonialSlider';
 import HeroSlider from '../components/HeroSlider';
+import SectionHeading from '../components/SectionHeading';
 import ClientsSection from '../components/ClientsSection';
+import ProjectDetailModal from '../components/ProjectDetailModal';
 import { useModal } from '../context/ModalContext';
-import { api } from '../services/api';
-import { fallbackProjects, fallbackTestimonials } from '../services/mockData';
-import { DIVISIONS_META } from '../data/projects';
+import { setPageSEO } from '../utils/seo';
+import {
+  COMPANY_PROFILE,
+  COMPANY_CONTACT,
+  DIVISIONS_META,
+  CONSTRUCTION_PROJECTS,
+  CORE_CLIENTS,
+  PROJECT_CLIENTS,
+  ASSOCIATES,
+  PROJECT_STATS,
+  CUMULATIVE_TURNOVER_CR,
+  getYearsOfExperience,
+  buildWhatsAppUrl,
+} from '../data/company';
 
-const DIVISION_ICONS = {
-  construction: HardHat,
-  interiors: Paintbrush,
-  realtor: Building2,
-  hospitality: Sparkles,
-};
+const FEATURED_PROJECTS = CONSTRUCTION_PROJECTS.filter((p) => p.isFeatured).slice(0, 6);
 
 const Home = () => {
   const { openQuoteModal } = useModal();
-  const location = useLocation();
-  const [featuredProjects, setFeaturedProjects] = useState([]);
-  const [testimonials, setTestimonials] = useState([]);
-  const [loading, setLoading] = useState(true);
-
-  // Counter animation state
-  const [counts, setCounts] = useState({ years: 0, projects: 0, clients: 0, cities: 0 });
+  const [selectedProject, setSelectedProject] = useState(null);
+  const yearsExp = getYearsOfExperience();
 
   useEffect(() => {
-    if (location.hash === '#divisions') {
-      const target = document.getElementById('divisions');
-      if (target) {
-        setTimeout(() => target.scrollIntoView({ behavior: 'smooth' }), 80);
-      }
-    }
-  }, [location.hash]);
-
-  useEffect(() => {
-    document.title = 'Anubhuti Group of Companies | Building Trust. Creating Spaces. Delivering Dreams.';
-
-    const fetchData = async () => {
-      try {
-        const [projRes, testRes] = await Promise.all([
-          api.getProjects({ limit: 6, featured: 'true' }),
-          api.getTestimonials({}),
-        ]);
-        if (projRes && projRes.success && Array.isArray(projRes.data) && projRes.data.length > 0) {
-          setFeaturedProjects(projRes.data);
-        } else {
-          setFeaturedProjects(fallbackProjects.filter((p) => p.isFeatured).slice(0, 6));
-        }
-        if (testRes && testRes.success && Array.isArray(testRes.data) && testRes.data.length > 0) {
-          setTestimonials(testRes.data);
-        } else {
-          setTestimonials(fallbackTestimonials);
-        }
-      } catch (err) {
-        console.error('Data fetch error:', err);
-        setFeaturedProjects(fallbackProjects.filter((p) => p.isFeatured).slice(0, 6));
-        setTestimonials(fallbackTestimonials);
-      } finally {
-        setLoading(false);
-      }
-    };
-    fetchData();
-
-    // Stats counter animation
-    const duration = 2000;
-    const steps = 60;
-    const interval = duration / steps;
-    let step = 0;
-
-    const timer = setInterval(() => {
-      step++;
-      const progress = step / steps;
-      const ease = 1 - Math.pow(1 - progress, 3);
-
-      setCounts({
-        years: Math.round(18 * ease),
-        projects: Math.round(350 * ease),
-        clients: Math.round(2400 * ease),
-        cities: Math.round(12 * ease),
-      });
-
-      if (step >= steps) clearInterval(timer);
-    }, interval);
-
-    return () => clearInterval(timer);
+    setPageSEO({
+      title: `${COMPANY_PROFILE.groupName} | ${COMPANY_PROFILE.tagline}`,
+      description: `${COMPANY_PROFILE.groupName} (${COMPANY_PROFILE.constructionName}, Est. ${COMPANY_PROFILE.establishedYear}) — Civil, Mechanical, Electrical & Structural Construction across West Bengal & India.`,
+      path: '/',
+    });
+    window.scrollTo(0, 0);
   }, []);
 
+  const statsList = [
+    {
+      label: `Years of Experience (Est. ${COMPANY_PROFILE.establishedYear})`,
+      value: `${yearsExp}+`,
+      hint: `Since ${COMPANY_PROFILE.establishedYear}`,
+    },
+    {
+      label: 'Projects Completed',
+      value: `${PROJECT_STATS.completedCount}`,
+      hint: 'Verified Deliveries',
+    },
+    {
+      label: 'Ongoing Projects',
+      value: `${PROJECT_STATS.ongoingCount}`,
+      hint: `${PROJECT_STATS.strictOngoingCount} Active • ${PROJECT_STATS.finalBillingCount} Final Billing`,
+    },
+    {
+      label: '5-FY Cumulative Turnover',
+      value: `₹${CUMULATIVE_TURNOVER_CR.toFixed(2)} Cr`,
+      hint: 'FY 2021–22 to FY 2025–26',
+    },
+    {
+      label: 'Skilled Technical Professionals',
+      value: `${PROJECT_STATS.technicalTeamCount}`,
+      hint: 'Plus Leadership Partner',
+    },
+    {
+      label: 'Own Machinery Fleet',
+      value: `${PROJECT_STATS.machineryCategoriesCount}`,
+      hint: 'Owned Equipment Categories',
+    },
+  ];
+
+  const whyChooseUs = [
+    {
+      icon: ShieldCheck,
+      title: 'Assured Quality Policy',
+      desc: COMPANY_PROFILE.qualityPolicy,
+    },
+    {
+      icon: HardHat,
+      title: 'Health & Safety Commitment',
+      desc: COMPANY_PROFILE.healthAndSafetyPolicy,
+    },
+    {
+      icon: Cpu,
+      title: 'In-House Engineering & Electrical',
+      desc: 'In-house design, detail engineering, site supervision, and full internal & external electrical capabilities for single-point accountability.',
+    },
+    {
+      icon: Wrench,
+      title: '19 Categories of Own Machinery',
+      desc: 'Self-reliant execution supported by owned concrete batching plants, transit mixers, pumps, PC-200 excavators, JCBs, and testing laboratories.',
+    },
+    {
+      icon: Clock,
+      title: 'Turnkey Mobilisation',
+      desc: COMPANY_PROFILE.turnkeyCapability,
+    },
+  ];
+
   return (
-    <div>
-      {/* =========================================================================
-          1. FULL-SCREEN LUXURY HERO SLIDER (4 DIVISIONS)
-          ========================================================================= */}
+    <div className="home-page">
+      {/* 1. HERO SHOWCASE SLIDER */}
       <HeroSlider openQuoteModal={openQuoteModal} />
 
-      {/* =========================================================================
-          2. OUR DIVISIONS (4 CLICKABLE DIVISION PORTFOLIO CARDS)
-          ========================================================================= */}
-      <section className="section" id="divisions">
+      {/* 2. FOUR DIVISIONS OVERVIEW */}
+      <section className="section section-white" id="divisions" aria-labelledby="our-divisions-heading">
         <div className="container">
           <SectionHeading
-            badge="Corporate Architecture"
+            badge="Four Pillars of Excellence"
             title="Our Divisions"
-            subtitle="Select a division below to explore completed landmarks, ongoing projects, and signature developments across Anubhuti Group."
+            subtitle="Explore Anubhuti Group’s operating divisions across civil infrastructure, real estate services, interior solutions, and upcoming hospitality."
           />
 
-          <div className="our-divisions-grid">
-            {DIVISIONS_META.map((div) => {
-              const IconComp = DIVISION_ICONS[div.key] || Building2;
-              return (
-                <Link
-                  key={div.key}
-                  to={div.path}
-                  className="division-portal-card"
-                  aria-label={`${div.name} — View Projects`}
-                >
+          <div className="divisions-showcase-grid">
+            {DIVISIONS_META.map((div) => (
+              <Link
+                key={div.key}
+                to={div.path}
+                className="division-showcase-card"
+                aria-label={`Explore ${div.name}`}
+              >
+                <div className="division-showcase-media">
                   <img
                     src={div.heroImage}
-                    alt={div.name}
+                    alt={`${div.name} division showcase`}
                     loading="lazy"
                     decoding="async"
-                    className="division-portal-bg"
+                    className="division-showcase-img"
                   />
-                  <div className="division-portal-overlay" aria-hidden="true" />
-
-                  <div className="division-portal-top">
-                    <span className="division-portal-icon-wrap">
-                      <IconComp size={20} color="var(--accent)" />
+                  <div className="division-showcase-overlay" aria-hidden="true" />
+                  {div.comingSoon && (
+                    <span className="badge hero-coming-soon-badge division-coming-soon-pill">
+                      <Sparkles size={11} />
+                      <span>Coming Soon</span>
                     </span>
-                    {div.comingSoon && (
-                      <span className="badge hero-coming-soon-badge division-portal-coming-soon">
-                        Coming Soon
+                  )}
+                </div>
+
+                <div className="division-showcase-body">
+                  <h3 className="division-showcase-title">{div.shortName}</h3>
+                  <p className="division-showcase-tagline">{div.tagline}</p>
+                  <span className="division-showcase-cta">
+                    <span>{div.comingSoon ? 'Preview Upcoming' : 'View Projects'}</span>
+                    <ArrowRight size={15} className="division-cta-arrow" />
+                  </span>
+                </div>
+              </Link>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* 3. STATISTICS STRIP (Verified Company Metrics & Dynamic Experience) */}
+      <section className="stats-banner" aria-label="Verified Group Metrics">
+        <div className="container">
+          <div className="stats-grid-six">
+            {statsList.map((stat) => (
+              <div key={stat.label} className="stat-item">
+                <div className="stat-number">{stat.value}</div>
+                <div className="stat-label">{stat.label}</div>
+                <div className="stat-subhint">{stat.hint}</div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* 4. FEATURED PROJECTS (6 Projects: Mix of Ongoing & Completed) */}
+      <section className="section section-white" id="featured-projects">
+        <div className="container">
+          <SectionHeading
+            badge="Construction Portfolio"
+            title="Featured Projects"
+            subtitle="Selected ongoing and completed institutional, banking, and civil infrastructure assignments executed by Anubhuti Construction."
+          />
+
+          <div className="grid-3">
+            {FEATURED_PROJECTS.map((project) => {
+              const isCompleted = project.status === 'completed';
+              const galleryCount = project.images ? project.images.length : 0;
+
+              return (
+                <article
+                  key={project.id}
+                  className="card division-project-card"
+                  role="button"
+                  tabIndex={0}
+                  onClick={() => setSelectedProject(project)}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      setSelectedProject(project);
+                    }
+                  }}
+                  aria-label={`View details for ${project.title}`}
+                >
+                  <div className="division-card-media">
+                    {project.coverFit === 'contain' && (
+                      <img
+                        src={project.coverImage}
+                        alt=""
+                        aria-hidden="true"
+                        loading="lazy"
+                        decoding="async"
+                        className="division-card-backdrop-blur"
+                      />
+                    )}
+                    <img
+                      src={project.coverImage}
+                      alt={`${project.title} — ${project.location}`}
+                      loading="lazy"
+                      decoding="async"
+                      style={
+                        project.coverPosition
+                          ? { objectPosition: project.coverPosition }
+                          : undefined
+                      }
+                      className={
+                        project.coverFit === 'contain'
+                          ? 'division-card-img division-card-img-contain'
+                          : 'division-card-img'
+                      }
+                    />
+                    <span
+                      className={`badge ${
+                        isCompleted ? 'badge-realtor' : 'badge-gold'
+                      } division-card-status`}
+                    >
+                      {project.statusLabel}
+                    </span>
+                    {project.valueShort && (
+                      <span className="division-card-value-pill">{project.valueShort}</span>
+                    )}
+                    {galleryCount > 1 && (
+                      <span className="division-card-gallery-count">
+                        <Images size={13} />
+                        <span>{galleryCount}</span>
                       </span>
                     )}
                   </div>
 
-                  <div className="division-portal-bottom">
-                    <h3 className="division-portal-title">{div.name}</h3>
-                    <p className="division-portal-tagline">{div.tagline}</p>
-                    <span className="division-portal-btn">
-                      <span>View Projects</span>
-                      <ArrowRight size={15} />
-                    </span>
+                  <div className="card-body division-card-body">
+                    <div className="division-card-meta">
+                      <span className="division-card-meta-item">
+                        <MapPin size={14} color="var(--accent)" />
+                        <span>{project.location}</span>
+                      </span>
+                      <span className="division-card-meta-item">
+                        <Calendar size={14} color="var(--accent)" />
+                        <span>{project.year}</span>
+                      </span>
+                    </div>
+
+                    <h3 className="division-card-title">{project.title}</h3>
+                    <p className="division-card-desc">
+                      <strong>Client:</strong> {project.client} • {project.area}
+                    </p>
+
+                    <div className="division-card-footer">
+                      <span className="division-card-link">
+                        <span>View Project Details</span>
+                        <ArrowRight size={15} />
+                      </span>
+                    </div>
                   </div>
-                </Link>
+                </article>
+              );
+            })}
+          </div>
+
+          <div style={{ textAlign: 'center', marginTop: '2.75rem' }}>
+            <Link to="/construction#projects" className="btn btn-primary btn-lg">
+              <span>View All {PROJECT_STATS.total} Construction Projects</span>
+              <ArrowRight size={17} />
+            </Link>
+          </div>
+        </div>
+      </section>
+
+      {/* 5. WHY CHOOSE US (Verified Principles Only) */}
+      <section className="section section-tinted" id="why-choose-us">
+        <div className="container">
+          <SectionHeading
+            badge="Engineering Discipline"
+            title="Why Clients Trust Anubhuti"
+            subtitle="Built on disciplined project governance since 2002: quality materials, safety norms, in-house engineering, owned equipment, and turnkey speed."
+          />
+
+          <div className="why-choose-grid">
+            {whyChooseUs.map((item) => {
+              const IconComp = item.icon;
+              return (
+                <div key={item.title} className="card pillar-card">
+                  <div className="pillar-icon-wrap">
+                    <IconComp size={24} color="var(--primary)" />
+                  </div>
+                  <h3 className="pillar-title">{item.title}</h3>
+                  <p className="pillar-desc">{item.desc}</p>
+                </div>
               );
             })}
           </div>
         </div>
       </section>
 
-      {/* =========================================================================
-          2B. OUR CLIENTS SECTION (JUST BELOW DIVISIONS)
-          ========================================================================= */}
-      <ClientsSection />
+      {/* 6. OUR CLIENTS */}
+      <ClientsSection
+        clients={CORE_CLIENTS}
+        projectClients={PROJECT_CLIENTS}
+        bgClass="section-white"
+      />
 
-      {/* =========================================================================
-          3. ANIMATED STATISTICS COUNTER STRIP
-          ========================================================================= */}
-      <section
-        style={{
-          backgroundColor: 'var(--primary)',
-          color: 'var(--white)',
-          padding: '4.5rem 0',
-          position: 'relative',
-          borderTop: '1px solid rgba(255, 255, 255, 0.08)',
-          borderBottom: '1px solid rgba(255, 255, 255, 0.08)',
-        }}
-      >
-        <div className="container">
-          <div
-            style={{
-              display: 'grid',
-              gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))',
-              gap: '2.5rem',
-              textAlign: 'center',
-            }}
-          >
-            <div>
-              <div
-                style={{
-                  fontSize: 'clamp(2.5rem, 4vw, 3.8rem)',
-                  fontFamily: 'var(--font-heading)',
-                  color: 'var(--accent)',
-                  fontWeight: 700,
-                  lineHeight: 1,
-                  marginBottom: '0.5rem',
-                }}
-              >
-                {counts.years}+
-              </div>
-              <div style={{ fontSize: '1.05rem', fontWeight: 600, color: 'var(--white)', marginBottom: '0.2rem' }}>
-                Years of Mastery
-              </div>
-              <div style={{ fontSize: '0.82rem', color: '#B4C0BA' }}>
-                Proven civil execution [Sample metric]
-              </div>
-            </div>
-
-            <div>
-              <div
-                style={{
-                  fontSize: 'clamp(2.5rem, 4vw, 3.8rem)',
-                  fontFamily: 'var(--font-heading)',
-                  color: 'var(--accent)',
-                  fontWeight: 700,
-                  lineHeight: 1,
-                  marginBottom: '0.5rem',
-                }}
-              >
-                {counts.projects}+
-              </div>
-              <div style={{ fontSize: '1.05rem', fontWeight: 600, color: 'var(--white)', marginBottom: '0.2rem' }}>
-                Projects Delivered
-              </div>
-              <div style={{ fontSize: '0.82rem', color: '#B4C0BA' }}>
-                Residential & Commercial [Sample metric]
-              </div>
-            </div>
-
-            <div>
-              <div
-                style={{
-                  fontSize: 'clamp(2.5rem, 4vw, 3.8rem)',
-                  fontFamily: 'var(--font-heading)',
-                  color: 'var(--accent)',
-                  fontWeight: 700,
-                  lineHeight: 1,
-                  marginBottom: '0.5rem',
-                }}
-              >
-                {counts.clients.toLocaleString()}+
-              </div>
-              <div style={{ fontSize: '1.05rem', fontWeight: 600, color: 'var(--white)', marginBottom: '0.2rem' }}>
-                Delighted Clients
-              </div>
-              <div style={{ fontSize: '0.82rem', color: '#B4C0BA' }}>
-                Families and corporate entities
-              </div>
-            </div>
-
-            <div>
-              <div
-                style={{
-                  fontSize: 'clamp(2.5rem, 4vw, 3.8rem)',
-                  fontFamily: 'var(--font-heading)',
-                  color: 'var(--accent)',
-                  fontWeight: 700,
-                  lineHeight: 1,
-                  marginBottom: '0.5rem',
-                }}
-              >
-                {counts.cities}+
-              </div>
-              <div style={{ fontSize: '1.05rem', fontWeight: 600, color: 'var(--white)', marginBottom: '0.2rem' }}>
-                Operational Hubs
-              </div>
-              <div style={{ fontSize: '0.82rem', color: '#B4C0BA' }}>
-                Delhi NCR & Tier-1 Metros [Sample metric]
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* =========================================================================
-          4. WHY CHOOSE US (ARCHITECTURAL ADVANTAGES)
-          ========================================================================= */}
-      <section className="section section-white" id="why-choose-us">
+      {/* 7. ASSOCIATES & BRAND PARTNERS STRIP */}
+      <section className="section section-tinted" id="associates">
         <div className="container">
           <SectionHeading
-            badge="The Anubhuti Distinction"
-            title="Engineering Integrity Meets Refined Aesthetics"
-            subtitle="Our integrated multidisciplinary approach eliminates hand-off frictions between architects, civil contractors, realtors, and interior decorators."
+            badge="Material & Engineering Ecosystem"
+            title={`${PROJECT_STATS.associatesCount} Associate & Brand Partners`}
+            subtitle="Partnering with respected Indian and global manufacturers across structural steel, cement, glazing, elevators, MEP, and finishing systems."
           />
 
-          <div
-            style={{
-              display: 'grid',
-              gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))',
-              gap: '2rem',
-            }}
-          >
-            <div style={{ display: 'flex', gap: '1.25rem' }}>
-              <div
-                style={{
-                  width: '52px',
-                  height: '52px',
-                  borderRadius: 'var(--radius-md)',
-                  backgroundColor: 'var(--tint)',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  color: 'var(--primary)',
-                  flexShrink: 0,
-                }}
-              >
-                <Shield size={26} color="var(--accent)" />
+          <div className="associates-chip-grid" aria-label="Associate brand partners">
+            {ASSOCIATES.map((brand) => (
+              <div key={brand} className="associate-chip">
+                <CheckCircle2 size={14} color="var(--accent)" />
+                <span>{brand}</span>
               </div>
-              <div>
-                <h4 style={{ fontSize: '1.2rem', marginBottom: '0.4rem', color: 'var(--primary)' }}>
-                  Uncompromising Structural Quality
-                </h4>
-                <p style={{ fontSize: '0.92rem', color: 'var(--text)', lineHeight: 1.6 }}>
-                  Strict adherence to IS 456 & IS 1893 seismic standards, certified grade FE 550D TMT reinforcement, and computer-verified cube compression test audits.
-                </p>
-              </div>
-            </div>
-
-            <div style={{ display: 'flex', gap: '1.25rem' }}>
-              <div
-                style={{
-                  width: '52px',
-                  height: '52px',
-                  borderRadius: 'var(--radius-md)',
-                  backgroundColor: 'var(--tint)',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  color: 'var(--primary)',
-                  flexShrink: 0,
-                }}
-              >
-                <Clock size={26} color="var(--accent)" />
-              </div>
-              <div>
-                <h4 style={{ fontSize: '1.2rem', marginBottom: '0.4rem', color: 'var(--primary)' }}>
-                  Guaranteed Handover Timelines
-                </h4>
-                <p style={{ fontSize: '0.92rem', color: 'var(--text)', lineHeight: 1.6 }}>
-                  Detailed Gantt-chart milestones with daily photo reporting through our digital project tracking system, backed by contractual commitment.
-                </p>
-              </div>
-            </div>
-
-            <div style={{ display: 'flex', gap: '1.25rem' }}>
-              <div
-                style={{
-                  width: '52px',
-                  height: '52px',
-                  borderRadius: 'var(--radius-md)',
-                  backgroundColor: 'var(--tint)',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  color: 'var(--primary)',
-                  flexShrink: 0,
-                }}
-              >
-                <Award size={26} color="var(--accent)" />
-              </div>
-              <div>
-                <h4 style={{ fontSize: '1.2rem', marginBottom: '0.4rem', color: 'var(--primary)' }}>
-                  Transparent Bills of Quantities (BOQ)
-                </h4>
-                <p style={{ fontSize: '0.92rem', color: 'var(--text)', lineHeight: 1.6 }}>
-                  Zero hidden escalations. Detailed itemized specifications for every brass hinge, conduit pipe, cubic meter of concrete, and square foot of marble.
-                </p>
-              </div>
-            </div>
-
-            <div style={{ display: 'flex', gap: '1.25rem' }}>
-              <div
-                style={{
-                  width: '52px',
-                  height: '52px',
-                  borderRadius: 'var(--radius-md)',
-                  backgroundColor: 'var(--tint)',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  color: 'var(--primary)',
-                  flexShrink: 0,
-                }}
-              >
-                <CheckCircle size={26} color="var(--accent)" />
-              </div>
-              <div>
-                <h4 style={{ fontSize: '1.2rem', marginBottom: '0.4rem', color: 'var(--primary)' }}>
-                  RERA Due-Diligence & Clean Titles
-                </h4>
-                <p style={{ fontSize: '0.92rem', color: 'var(--text)', lineHeight: 1.6 }}>
-                  Our legal advisory wing verifies 30-year search titles, municipal zoning clearances, and encumbrance certificates prior to any real estate listing.
-                </p>
-              </div>
-            </div>
-
-            <div style={{ display: 'flex', gap: '1.25rem' }}>
-              <div
-                style={{
-                  width: '52px',
-                  height: '52px',
-                  borderRadius: 'var(--radius-md)',
-                  backgroundColor: 'var(--tint)',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  color: 'var(--primary)',
-                  flexShrink: 0,
-                }}
-              >
-                <Users size={26} color="var(--accent)" />
-              </div>
-              <div>
-                <h4 style={{ fontSize: '1.2rem', marginBottom: '0.4rem', color: 'var(--primary)' }}>
-                  Single-Point Accountability
-                </h4>
-                <p style={{ fontSize: '0.92rem', color: 'var(--text)', lineHeight: 1.6 }}>
-                  A dedicated Senior Project Director supervises your engagement from soil testing to interior styling, eliminating inter-vendor conflicts.
-                </p>
-              </div>
-            </div>
-
-            <div style={{ display: 'flex', gap: '1.25rem' }}>
-              <div
-                style={{
-                  width: '52px',
-                  height: '52px',
-                  borderRadius: 'var(--radius-md)',
-                  backgroundColor: 'var(--tint)',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  color: 'var(--primary)',
-                  flexShrink: 0,
-                }}
-              >
-                <Compass size={26} color="var(--accent)" />
-              </div>
-              <div>
-                <h4 style={{ fontSize: '1.2rem', marginBottom: '0.4rem', color: 'var(--primary)' }}>
-                  Sustainable Green Engineering
-                </h4>
-                <p style={{ fontSize: '0.92rem', color: 'var(--text)', lineHeight: 1.6 }}>
-                  Integration of solar microgrids, rainwater harvesting percolation pits, and low-VOC non-toxic materials for lasting ecological living.
-                </p>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* =========================================================================
-          5. FEATURED LANDMARK PROJECTS
-          ========================================================================= */}
-      <section className="section" id="featured-projects">
-        <div className="container">
-          <SectionHeading
-            badge="Portfolio Gallery"
-            title="Featured Landmarks & Curated Work"
-            subtitle="Explore our civil construction structures and bespoke interior living spaces executed across Delhi-NCR and metropolitan hubs."
-          />
-
-          <div
-            style={{
-              display: 'grid',
-              gridTemplateColumns: 'repeat(auto-fit, minmax(340px, 1fr))',
-              gap: '2rem',
-              marginBottom: '3rem',
-            }}
-          >
-            {featuredProjects.slice(0, 6).map((proj) => (
-              <ProjectCard key={proj._id} project={proj} />
             ))}
           </div>
-
-          <div style={{ display: 'flex', justifyContent: 'center', flexWrap: 'wrap', gap: '1rem' }}>
-            <Link to="/construction" className="btn btn-outline btn-lg">
-              <span>View Construction Projects</span>
-              <ArrowUpRight size={16} />
-            </Link>
-            <Link to="/interiors" className="btn btn-primary btn-lg">
-              <span>View Interior Portfolio</span>
-              <ArrowUpRight size={16} />
-            </Link>
-            <Link to="/realtor" className="btn btn-gold btn-lg">
-              <span>View Realtor Properties</span>
-              <ArrowUpRight size={16} />
-            </Link>
-          </div>
         </div>
       </section>
 
-      {/* =========================================================================
-          6. TESTIMONIALS SLIDER
-          ========================================================================= */}
-      <section className="section section-white" id="testimonials">
+      {/* 8. FINAL CONTACT CTA */}
+      <section className="section cta-banner-section">
         <div className="container">
-          <SectionHeading
-            badge="Client Voices"
-            title="Words of Appreciation"
-            subtitle="Read reflections from property owners, institutional corporate clients, and residents who entrusted their spaces to Anubhuti Group."
-          />
-
-          <TestimonialSlider testimonials={testimonials} />
-        </div>
-      </section>
-
-      {/* =========================================================================
-          7. FINAL LUXURY CALL TO ACTION BANNER
-          ========================================================================= */}
-      <section
-        style={{
-          backgroundColor: 'var(--primary)',
-          color: 'var(--white)',
-          padding: '5.5rem 0',
-          position: 'relative',
-          overflow: 'hidden',
-        }}
-      >
-        <div
-          style={{
-            position: 'absolute',
-            top: 0,
-            left: 0,
-            right: 0,
-            bottom: 0,
-            backgroundImage: `radial-gradient(circle at 80% 50%, rgba(184, 147, 90, 0.25) 0%, transparent 60%)`,
-            zIndex: 1,
-          }}
-        />
-
-        <div className="container" style={{ position: 'relative', zIndex: 2, textAlign: 'center', maxWidth: '820px' }}>
-          <span className="badge badge-gold" style={{ marginBottom: '1rem' }}>
-            Begin Your Journey
-          </span>
-          <h2
-            style={{
-              color: 'var(--white)',
-              fontSize: 'clamp(2.2rem, 4vw, 3.4rem)',
-              lineHeight: 1.2,
-              marginBottom: '1.25rem',
-            }}
-          >
-            Ready to Build Your Architectural Vision or Acquire Prime Real Estate?
-          </h2>
-          <p
-            style={{
-              color: '#D1DAD5',
-              fontSize: '1.1rem',
-              lineHeight: 1.65,
-              marginBottom: '2.5rem',
-            }}
-          >
-            Speak directly with our engineering directors and senior property advisors. We provide comprehensive civil feasibility, legal title verification, and custom 3D architectural renders.
-          </p>
-
-          <div style={{ display: 'flex', justifyContent: 'center', flexWrap: 'wrap', gap: '1rem' }}>
-            <button
-              type="button"
-              className="btn btn-gold btn-lg"
-              onClick={() => openQuoteModal('General')}
-            >
-              <span>Schedule Executive Consultation</span>
-              <ArrowRight size={18} />
-            </button>
-            <Link to="/about-contact" className="btn btn-outline-white btn-lg">
-              <span>Contact Branch Offices</span>
-            </Link>
+          <div className="cta-banner-inner">
+            <span className="badge badge-gold" style={{ marginBottom: '1rem' }}>
+              {COMPANY_PROFILE.tagline}
+            </span>
+            <h2 className="cta-banner-title">
+              Discuss Your Upcoming Project With Our Engineering Team
+            </h2>
+            <p className="cta-banner-subtitle">
+              Connect with our Registered &amp; Correspondence Offices in Durgapur or our Kolkata
+              Office for civil tenders, turnkey execution, or consultations.
+            </p>
+            <div className="cta-banner-actions">
+              <button
+                type="button"
+                className="btn btn-gold btn-lg"
+                onClick={() => openQuoteModal('Construction')}
+              >
+                <span>Get a Quote</span>
+                <ArrowRight size={17} />
+              </button>
+              <a
+                href={buildWhatsAppUrl('Hello Anubhuti Group, I would like to discuss a project.')}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="btn btn-outline-white btn-lg"
+              >
+                <MessageCircle size={18} />
+                <span>WhatsApp ({COMPANY_CONTACT.whatsappDisplay})</span>
+              </a>
+              <a
+                href={COMPANY_CONTACT.primaryPhone.href}
+                className="btn btn-outline-white btn-lg"
+              >
+                <Phone size={17} />
+                <span>Call {COMPANY_CONTACT.primaryPhone.display}</span>
+              </a>
+            </div>
           </div>
         </div>
       </section>
+
+      <ProjectDetailModal project={selectedProject} onClose={() => setSelectedProject(null)} />
     </div>
   );
 };
 
 export default Home;
-

@@ -15,6 +15,7 @@ html {
   scroll-behavior: smooth;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+  overflow-x: clip;
 }
 
 body {
@@ -24,7 +25,7 @@ body {
   color: var(--text);
   background-color: var(--bg);
   line-height: 1.7;
-  overflow-x: hidden;
+  overflow-x: clip;
   position: relative;
 }
 
@@ -121,8 +122,51 @@ p:last-child {
   background-color: var(--surface);
 }
 
-.section-tint {
+.section-tint,
+.section-tinted {
   background-color: var(--tint);
+}
+
+/* Responsive Layout Grids */
+.grid-2 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 2rem;
+}
+
+.grid-3 {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 2rem;
+}
+
+/* Verified Stats Banner */
+.stats-banner {
+  background: linear-gradient(135deg, var(--primary) 0%, #152D27 100%);
+  color: var(--white);
+  padding: 3.5rem 0;
+  border-top: 1px solid rgba(184, 147, 90, 0.28);
+  border-bottom: 1px solid rgba(184, 147, 90, 0.28);
+}
+
+.stat-item {
+  padding: 0.75rem 0.5rem;
+}
+
+.stat-number {
+  font-family: var(--font-heading);
+  font-size: clamp(1.9rem, 3.2vw, 2.65rem);
+  font-weight: 700;
+  line-height: 1.08;
+  color: var(--accent);
+  margin-bottom: 0.35rem;
+}
+
+.stat-label {
+  font-size: 0.88rem;
+  font-weight: 600;
+  line-height: 1.35;
+  color: var(--white);
 }
 
 .section-dark {
@@ -248,13 +292,15 @@ p:last-child {
   box-shadow: 0 6px 20px rgba(184, 147, 90, 0.45);
 }
 
-.btn-outline {
+.btn-outline,
+.btn-outline-primary {
   border: 1.5px solid var(--primary);
   color: var(--primary);
   background-color: transparent;
 }
 
-.btn-outline:hover {
+.btn-outline:hover,
+.btn-outline-primary:hover {
   background-color: var(--primary);
   color: var(--white);
   transform: translateY(-2px);

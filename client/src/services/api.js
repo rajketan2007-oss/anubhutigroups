@@ -2,6 +2,16 @@ import { fallbackProperties, fallbackProjects, fallbackTestimonials } from './mo
 
 const BASE_URL = import.meta.env.VITE_API_URL || '/api';
 
+const fetchWithTimeout = async (url, options = {}, timeoutMs = 4500) => {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
+  try {
+    return await fetch(url, { ...options, signal: controller.signal });
+  } finally {
+    clearTimeout(timer);
+  }
+};
+
 const getHeaders = (token = null) => {
   const headers = {
     'Content-Type': 'application/json',
@@ -50,7 +60,7 @@ export const api = {
   // Enquiries
   createEnquiry: async (payload) => {
     try {
-      const res = await fetch(`${BASE_URL}/enquiries`, {
+      const res = await fetchWithTimeout(`${BASE_URL}/enquiries`, {
         method: 'POST',
         headers: getHeaders(),
         body: JSON.stringify(payload),
@@ -70,28 +80,12 @@ export const api = {
   getEnquiries: async (params = {}) => {
     try {
       const query = new URLSearchParams(params).toString();
-      const res = await fetch(`${BASE_URL}/enquiries${query ? `?${query}` : ''}`, {
+      const res = await fetchWithTimeout(`${BASE_URL}/enquiries${query ? `?${query}` : ''}`, {
         headers: getHeaders(),
       });
       return await handleResponse(res);
     } catch (err) {
-      let list = getLocalEnquiries();
-      if (list.length === 0) {
-        list = [
-          {
-            _id: 'enq-sample-1',
-            fullName: 'Anand Mohan Roy',
-            phone: '9810123456',
-            email: 'anand.roy@example.com',
-            division: 'Construction',
-            projectType: 'Residential Villa',
-            budget: '₹2.5 Cr - ₹4.0 Cr',
-            message: 'Looking to construct an independent 3-floor luxury villa on a 400 sq. yard plot in Sector 57, Gurugram.',
-            status: 'Pending',
-            createdAt: new Date(),
-          },
-        ];
-      }
+      const list = getLocalEnquiries();
       return {
         success: true,
         count: list.length,

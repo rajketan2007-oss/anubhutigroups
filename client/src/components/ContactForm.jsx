@@ -1,11 +1,10 @@
 import React, { useState } from 'react';
 import { Send, CheckCircle2, AlertCircle, Loader2, MessageCircle } from 'lucide-react';
 import { api } from '../services/api';
-
-const WHATSAPP_NUMBER = '917908880693';
+import { COMPANY_CONTACT, buildWhatsAppUrl } from '../data/company';
 
 const ContactForm = ({
-  defaultDivision = 'General',
+  defaultDivision = 'Construction',
   source = 'Contact Page Form',
   title = 'Send Us a Priority Inquiry',
   subtitle = 'Our executive team reviews every request and responds within 24 business hours.',
@@ -87,7 +86,7 @@ ${formData.message.trim()}
 🌐 *Source:* ${source}
 ⏰ *Time:* ${new Date().toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' })}`;
 
-      const waUrl = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(waMessage)}`;
+      const waUrl = buildWhatsAppUrl(waMessage);
       setWhatsAppUrl(waUrl);
 
       // Attempt to open WhatsApp immediately in new tab/app
@@ -106,7 +105,7 @@ ${formData.message.trim()}
 
       if (res.success) {
         setSuccessMsg(
-          'Thank you! Your priority consultation details have been registered and WhatsApp has been initiated to send your request directly to 7908880693.'
+          `Thank you! Your priority consultation details have been registered and WhatsApp is ready to send your request to ${COMPANY_CONTACT.whatsappDisplay}.`
         );
         setFormData({
           fullName: '',
@@ -118,9 +117,9 @@ ${formData.message.trim()}
           message: '',
         });
       } else {
-        // Even if DB fails, show success because WhatsApp message is ready
+        // Fallback when backend persistence is offline: WhatsApp & mailto remain available
         setSuccessMsg(
-          'Your consultation details are ready to send directly via WhatsApp to +91 7908880693.'
+          `Your consultation details are ready to send via WhatsApp (${COMPANY_CONTACT.whatsappDisplay}) or direct email (${COMPANY_CONTACT.primaryEmail.display}).`
         );
       }
     } catch (err) {
@@ -203,8 +202,14 @@ ${formData.message.trim()}
                 }}
               >
                 <MessageCircle size={20} />
-                <span>Open WhatsApp to Send Details (7908880693)</span>
+                <span>Open WhatsApp ({COMPANY_CONTACT.whatsappDisplay})</span>
               </a>
+              <p style={{ margin: '0.65rem 0 0', fontSize: '0.82rem', color: 'var(--muted)' }}>
+                Or email directly:{' '}
+                <a href={COMPANY_CONTACT.primaryEmail.href} style={{ color: 'var(--primary)', fontWeight: 600 }}>
+                  {COMPANY_CONTACT.primaryEmail.display}
+                </a>
+              </p>
             </div>
           )}
         </div>
@@ -296,10 +301,10 @@ ${formData.message.trim()}
               className="form-control"
               disabled={loading}
             >
-              <option value="General">Anubhuti Group (General Inquiry)</option>
-              <option value="Construction">Anubhuti Construction</option>
-              <option value="Realtor">Anubhuti Realtor</option>
-              <option value="Interiors">Anubhuti Interiors</option>
+              <option value="Construction">Construction</option>
+              <option value="Realtor">Realtor</option>
+              <option value="Interiors">Interiors</option>
+              <option value="Other">Other</option>
             </select>
           </div>
 

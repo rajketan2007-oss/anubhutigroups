@@ -1,7 +1,8 @@
 import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowLeft, Bell, CheckCircle2, Sparkles, Mail } from 'lucide-react';
-import { DIVISIONS_META } from '../data/projects';
+import { DIVISIONS_META, COMPANY_PROFILE } from '../data/company';
+import { setPageSEO } from '../utils/seo';
 
 /**
  * Anubhuti World Class Hospitality — Coming Soon Page
@@ -26,7 +27,12 @@ const Hospitality = () => {
     };
 
   useEffect(() => {
-    document.title = 'Anubhuti World Class Hospitality – Coming Soon | Anubhuti Group';
+    setPageSEO({
+      title: `Anubhuti World Class Hospitality – Coming Soon | ${COMPANY_PROFILE.groupName}`,
+      description:
+        'Anubhuti World Class Hospitality is an upcoming venture by Anubhuti Group of Companies carrying forward our legacy of quality, safety, and reliability.',
+      path: '/hospitality',
+    });
     window.scrollTo(0, 0);
   }, []);
 

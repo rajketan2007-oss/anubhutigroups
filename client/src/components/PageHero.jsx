@@ -7,7 +7,7 @@ const PageHero = ({
   subtitle,
   badge = 'Anubhuti Group',
   badgeClass = 'badge-gold',
-  bgImage = 'https://images.unsplash.com/photo-1541971875076-8f970d573be6?auto=format&fit=crop&w=1920&q=80',
+  bgImage = '/images/hero/construction.webp',
   breadcrumbs = [],
 }) => {
   return (
@@ -20,17 +20,30 @@ const PageHero = ({
         overflow: 'hidden',
       }}
     >
-      {/* Background Image with Deep Luxury Gradient Overlay */}
-      <div
+      {/* Sharp Background Image + High-Contrast Directional Overlay */}
+      <img
+        src={bgImage}
+        alt=""
+        aria-hidden="true"
+        loading="eager"
+        decoding="async"
         style={{
           position: 'absolute',
-          top: 0,
-          left: 0,
-          right: 0,
-          bottom: 0,
-          backgroundImage: `linear-gradient(135deg, rgba(31, 61, 54, 0.94) 0%, rgba(31, 61, 54, 0.78) 55%, rgba(184, 147, 90, 0.25) 100%), url('${bgImage}')`,
-          backgroundSize: 'cover',
-          backgroundPosition: 'center',
+          inset: 0,
+          width: '100%',
+          height: '100%',
+          objectFit: 'cover',
+          objectPosition: 'center center',
+          zIndex: 0,
+        }}
+      />
+      <div
+        aria-hidden="true"
+        style={{
+          position: 'absolute',
+          inset: 0,
+          backgroundImage:
+            'linear-gradient(95deg, rgba(16, 36, 31, 0.90) 0%, rgba(16, 36, 31, 0.72) 52%, rgba(16, 36, 31, 0.42) 100%)',
           zIndex: 1,
         }}
       />

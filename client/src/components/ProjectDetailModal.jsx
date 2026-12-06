@@ -6,16 +6,18 @@ import {
   MapPin,
   Calendar,
   Maximize,
-  Tag,
   Building2,
-  Layers,
+  IndianRupee,
+  Briefcase,
   ArrowRight,
+  ImageOff,
 } from 'lucide-react';
 import { useModal } from '../context/ModalContext';
 
 const ProjectDetailModal = ({ project, onClose }) => {
   const { openQuoteModal } = useModal();
   const [activeSlide, setActiveSlide] = useState(0);
+  const [imgError, setImgError] = useState(false);
   const touchStartX = useRef(0);
   const touchEndX = useRef(0);
 
@@ -32,16 +34,19 @@ const ProjectDetailModal = ({ project, onClose }) => {
 
   const prevSlide = useCallback(() => {
     if (!hasMultiple) return;
+    setImgError(false);
     setActiveSlide((prev) => (prev - 1 + images.length) % images.length);
   }, [hasMultiple, images.length]);
 
   const nextSlide = useCallback(() => {
     if (!hasMultiple) return;
+    setImgError(false);
     setActiveSlide((prev) => (prev + 1) % images.length);
   }, [hasMultiple, images.length]);
 
   useEffect(() => {
     setActiveSlide(0);
+    setImgError(false);
   }, [project]);
 
   useEffect(() => {
@@ -79,7 +84,9 @@ const ProjectDetailModal = ({ project, onClose }) => {
     }
   };
 
-  const isRealtor = project.division === 'Realtor';
+  const displayStatus = project.statusLabel || project.status || 'Project';
+  const isCompleted =
+    String(project.status || '').toLowerCase() === 'completed';
 
   return (
     <div
@@ -109,18 +116,40 @@ const ProjectDetailModal = ({ project, onClose }) => {
           onTouchMove={handleTouchMove}
           onTouchEnd={handleTouchEnd}
         >
-          <img
-            src={images[activeSlide] || project.coverImage}
-            alt={`${project.title} view ${activeSlide + 1}`}
-            className="project-detail-main-img"
-          />
+          {images.length > 0 && !imgError ? (
+            <>
+              {project.coverFit === 'contain' && activeSlide === 0 && (
+                <img
+                  src={images[activeSlide]}
+                  alt=""
+                  aria-hidden="true"
+                  className="division-card-backdrop-blur"
+                />
+              )}
+              <img
+                src={images[activeSlide]}
+                alt={`${project.title} — site photograph ${activeSlide + 1}`}
+                className={
+                  project.coverFit === 'contain' && activeSlide === 0
+                    ? 'project-detail-main-img division-card-img-contain'
+                    : 'project-detail-main-img'
+                }
+                onError={() => setImgError(true)}
+              />
+            </>
+          ) : (
+            <div className="project-detail-img-placeholder">
+              <ImageOff size={36} color="var(--accent)" />
+              <span>Site photograph unavailable</span>
+            </div>
+          )}
 
           <span
             className={`badge ${
-              project.status === 'Completed' ? 'badge-realtor' : 'badge-gold'
+              isCompleted ? 'badge-realtor' : 'badge-gold'
             } project-detail-status-badge`}
           >
-            {project.status}
+            {displayStatus}
           </span>
 
           {hasMultiple && (
@@ -154,7 +183,10 @@ const ProjectDetailModal = ({ project, onClose }) => {
                     role="tab"
                     aria-selected={idx === activeSlide}
                     aria-label={`View image ${idx + 1}`}
-                    onClick={() => setActiveSlide(idx)}
+                    onClick={() => {
+                      setImgError(false);
+                      setActiveSlide(idx);
+                    }}
                     className={`project-detail-dot ${idx === activeSlide ? 'active' : ''}`}
                   />
                 ))}
@@ -167,12 +199,12 @@ const ProjectDetailModal = ({ project, onClose }) => {
         <div className="project-detail-body">
           <div className="project-detail-meta-row">
             <span className="badge badge-gold" style={{ marginBottom: 0 }}>
-              {project.division}
+              {project.division || 'Construction'}
             </span>
-            {isRealtor && project.propertyType && (
-              <span className="badge badge-realtor" style={{ marginBottom: 0 }}>
-                <Building2 size={12} />
-                <span>{project.propertyType}</span>
+            {project.valueShort && (
+              <span className="badge badge-construction" style={{ marginBottom: 0 }}>
+                <IndianRupee size={12} />
+                <span>Value: {project.valueFull || project.valueShort}</span>
               </span>
             )}
           </div>
@@ -182,39 +214,56 @@ const ProjectDetailModal = ({ project, onClose }) => {
           </h2>
 
           <div className="project-detail-facts">
-            <div className="project-detail-fact">
-              <MapPin size={16} color="var(--accent)" />
-              <span>{project.location}</span>
-            </div>
-            <div className="project-detail-fact">
-              <Calendar size={16} color="var(--accent)" />
-              <span>{project.year}</span>
-            </div>
-            {project.area && (
+            {project.client && (
               <div className="project-detail-fact">
-                <Maximize size={16} color="var(--accent)" />
-                <span>{project.area}</span>
+                <Briefcase size={15} color="var(--accent)" />
+                <span>
+                  <strong>Client:</strong> {project.client}
+                </span>
               </div>
             )}
-            {isRealtor && project.price && (
+            {project.location && (
               <div className="project-detail-fact">
-                <Tag size={16} color="var(--accent)" />
-                <strong>{project.price}</strong>
+                <MapPin size={15} color="var(--accent)" />
+                <span>
+                  <strong>Location:</strong> {project.location}
+                </span>
+              </div>
+            )}
+            {project.area && (
+              <div className="project-detail-fact">
+                <Maximize size={15} color="var(--accent)" />
+                <span>
+                  <strong>Area / Span:</strong> {project.area}
+                </span>
+              </div>
+            )}
+            {(project.startDate || project.completionDate) && (
+              <div className="project-detail-fact">
+                <Calendar size={15} color="var(--accent)" />
+                <span>
+                  <strong>Schedule:</strong> {project.startDate || '—'} → {project.completionDate || 'Ongoing'}
+                </span>
+              </div>
+            )}
+            {project.type && (
+              <div className="project-detail-fact">
+                <Building2 size={15} color="var(--accent)" />
+                <span>
+                  <strong>Type:</strong> {project.type}
+                </span>
               </div>
             )}
           </div>
 
-          <p className="project-detail-description">{project.description}</p>
-
-          {project.specs && project.specs.length > 0 && (
-            <div className="project-detail-specs">
-              {project.specs.map((spec, idx) => (
-                <span key={idx} className="project-detail-spec-chip">
-                  <Layers size={12} color="var(--accent)" />
-                  <span>{spec}</span>
-                </span>
-              ))}
+          {project.scope && (
+            <div className="project-detail-scope-box">
+              <strong>Scope of Work:</strong> {project.scope}
             </div>
+          )}
+
+          {project.description && (
+            <p className="project-detail-description">{project.description}</p>
           )}
 
           <div className="project-detail-actions">
@@ -223,7 +272,7 @@ const ProjectDetailModal = ({ project, onClose }) => {
               className="btn btn-gold btn-lg"
               onClick={() => {
                 onClose();
-                openQuoteModal(project.division || 'General');
+                openQuoteModal(project.division || 'Construction');
               }}
             >
               <span>Request a Consultation</span>
