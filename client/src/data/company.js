@@ -67,9 +67,9 @@ export const COMPANY_PROFILE = {
  * Contact details — THE ONLY source of contact information across the entire site.
  */
 export const COMPANY_CONTACT = {
-  // TODO: [PLACEHOLDER / CONFIRM] Confirm with client that 9564848969 is the official WhatsApp number.
-  whatsappNumber: '919564848969',
-  whatsappDisplay: '+91 95648 48969',
+  // Confirmed official WhatsApp messaging number
+  whatsappNumber: '918927723599',
+  whatsappDisplay: '+91 89277 23599',
   primaryPhone: {
     display: '+91 95648 48969',
     href: 'tel:+919564848969',
@@ -1216,6 +1216,43 @@ export const INTERIOR_CLIENTS = CORE_CLIENTS.filter((c) =>
 /**
  * Divisions Metadata used across Home, Navbar dropdown, HeroSlider, and Division views.
  */
+export const HOSPITALITY_PREVIEW = [
+  {
+    id: 'hosp-01',
+    division: 'World Class Hospitality',
+    title: 'Boutique Heritage Resort — Courtyard & Night Facade',
+    location: 'Upcoming Hospitality Destination',
+    type: 'Heritage Suites & Illuminated Lawn',
+    status: 'Coming Soon',
+    statusLabel: 'Coming Soon',
+    year: 'Upcoming',
+    coverImage: '/images/hospitality/heritage-resort-courtyard-night.jpg',
+    images: [
+      '/images/hospitality/heritage-resort-courtyard-night.jpg',
+      '/images/hospitality/resort-estate-aerial-pool.jpg',
+    ],
+    description:
+      'Evening architectural elevation showcasing heritage arched colonnades, warm landscaped walkways, terrace lounges, and boutique guest suites.',
+  },
+  {
+    id: 'hosp-02',
+    division: 'World Class Hospitality',
+    title: 'Resort Estate Masterplan — Aerial View & Poolside Precinct',
+    location: 'Upcoming Hospitality Destination',
+    type: 'Master-Planned Estate & Pool Club',
+    status: 'Coming Soon',
+    statusLabel: 'Coming Soon',
+    year: 'Upcoming',
+    coverImage: '/images/hospitality/resort-estate-aerial-pool.jpg',
+    images: [
+      '/images/hospitality/resort-estate-aerial-pool.jpg',
+      '/images/hospitality/heritage-resort-courtyard-night.jpg',
+    ],
+    description:
+      'Complete aerial masterplan depicting main hospitality wing, landscaped gardens, perimeter guest parking, pavilion clubhouse, and illuminated swimming pool.',
+  },
+];
+
 export const DIVISIONS_META = [
   {
     key: 'construction',
@@ -1265,7 +1302,7 @@ export const DIVISIONS_META = [
     badgeClass: 'badge-gold',
     tagline:
       'An upcoming hospitality venture carrying forward the Anubhuti commitment to quality, safety, and reliability.',
-    heroImage: '/images/hero/hospitality.webp',
+    heroImage: '/images/hospitality/heritage-resort-courtyard-night.jpg',
     isPlaceholder: false,
     comingSoon: true,
   },

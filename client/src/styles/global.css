@@ -154,12 +154,14 @@ p:last-child {
 }
 
 .stat-number {
-  font-family: var(--font-heading);
-  font-size: clamp(1.9rem, 3.2vw, 2.65rem);
+  font-family: var(--font-body);
+  font-variant-numeric: tabular-nums;
+  font-size: clamp(1.42rem, 2.2vw, 2.05rem);
   font-weight: 700;
-  line-height: 1.08;
+  line-height: 1.15;
   color: var(--accent);
   margin-bottom: 0.35rem;
+  white-space: nowrap;
 }
 
 .stat-label {

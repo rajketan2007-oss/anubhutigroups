@@ -165,38 +165,8 @@ const Construction = () => {
         </div>
       </section>
 
-      {/* 3. 13 Construction Services Grid */}
-      <section className="section section-tinted" id="services">
-        <div className="container">
-          <SectionHeading
-            badge="Core Capabilities"
-            title="13 Specialized Construction Services"
-            subtitle="Complete civil, structural, electrical, HVAC, fire safety, PHE, waterproofing, and landscape engineering under single-point responsibility."
-          />
-
-          <div className="services-thirteen-grid">
-            {CONSTRUCTION_SERVICES.map((svc, idx) => {
-              const IconComp = SERVICE_ICONS[svc.iconName] || Building2;
-              return (
-                <div key={svc.id} className="card service-compact-card">
-                  <div className="service-compact-top">
-                    <div className="service-compact-icon">
-                      <IconComp size={22} color="var(--primary)" />
-                    </div>
-                    <span className="service-compact-num">
-                      {String(idx + 1).padStart(2, '0')}
-                    </span>
-                  </div>
-                  <h3 className="service-compact-title">{svc.title}</h3>
-                </div>
-              );
-            })}
-          </div>
-        </div>
-      </section>
-
-      {/* 4. Projects Portfolio (All / Ongoing / Completed) */}
-      <section className="section section-white" id="projects">
+      {/* 3. Projects Portfolio (All / Ongoing / Completed) */}
+      <section className="section section-tinted" id="projects">
         <div className="container">
           <SectionHeading
             badge="Executed & Active Works"
@@ -342,6 +312,36 @@ const Construction = () => {
         </div>
       </section>
 
+      {/* 4. 13 Construction Services Grid */}
+      <section className="section section-white" id="services">
+        <div className="container">
+          <SectionHeading
+            badge="Core Capabilities"
+            title="13 Specialized Construction Services"
+            subtitle="Complete civil, structural, electrical, HVAC, fire safety, PHE, waterproofing, and landscape engineering under single-point responsibility."
+          />
+
+          <div className="services-thirteen-grid">
+            {CONSTRUCTION_SERVICES.map((svc, idx) => {
+              const IconComp = SERVICE_ICONS[svc.iconName] || Building2;
+              return (
+                <div key={svc.id} className="card service-compact-card">
+                  <div className="service-compact-top">
+                    <div className="service-compact-icon">
+                      <IconComp size={22} color="var(--primary)" />
+                    </div>
+                    <span className="service-compact-num">
+                      {String(idx + 1).padStart(2, '0')}
+                    </span>
+                  </div>
+                  <h3 className="service-compact-title">{svc.title}</h3>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      </section>
+
       {/* 5. Quality Policy & Health & Safety */}
       <section className="section section-tinted" id="quality-safety">
         <div className="container">
@@ -436,11 +436,11 @@ const Construction = () => {
         </div>
       </section>
 
-      {/* 8. Our Clients (Full Directory Grid) */}
+      {/* 8. Our Clients (Sliding Marquee Carousel) */}
       <ClientsSection
         clients={CORE_CLIENTS}
         projectClients={PROJECT_CLIENTS}
-        layout="grid"
+        layout="marquee"
         bgClass="section-white"
         subtitle="Serving PSU authorities, public-sector banks, central & state corporations, and institutional trusts across India."
       />

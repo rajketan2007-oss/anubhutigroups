@@ -179,7 +179,7 @@ const Realtor = () => {
         title={REALTOR_CLIENTS.length > 0 ? 'Our Clients' : 'Trusted Across Anubhuti Group'}
         subtitle="Serving institutional and private patrons backed by the Anubhuti Group legacy since 2002."
         bgClass="section-white"
-        layout="grid"
+        layout="marquee"
       />
 
       {/* 5. Enquiry Form & Contact Block */}

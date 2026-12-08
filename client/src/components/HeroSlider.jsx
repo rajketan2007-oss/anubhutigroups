@@ -61,8 +61,8 @@ const HERO_SLIDES = [
     headingAccent: 'Coming Soon.',
     description:
       'An upcoming hospitality venture from Anubhuti Group of Companies built on our heritage of quality, safety, and reliability.',
-    image: '/images/hero/hospitality.webp',
-    imageAlt: 'Anubhuti World Class Hospitality upcoming division',
+    image: '/images/hospitality/heritage-resort-courtyard-night.jpg',
+    imageAlt: 'Anubhuti World Class Hospitality illuminated heritage resort courtyard',
     imagePosition: 'center center',
     modalDivision: 'Other',
     ctaPrimaryLabel: 'Get a Quote',
@@ -73,14 +73,11 @@ const HERO_SLIDES = [
   },
 ];
 
-const AUTOPLAY_INTERVAL_MS = 2000;
+const AUTOPLAY_INTERVAL_MS = 1000;
 
 const HeroSlider = ({ openQuoteModal }) => {
   const [activeIndex, setActiveIndex] = useState(0);
-  const [isHovered, setIsHovered] = useState(false);
   const [isTouching, setIsTouching] = useState(false);
-  const [isFocusWithin, setIsFocusWithin] = useState(false);
-  const [prefersReducedMotion, setPrefersReducedMotion] = useState(false);
 
   const touchStartX = useRef(0);
   const touchStartY = useRef(0);
@@ -88,19 +85,6 @@ const HeroSlider = ({ openQuoteModal }) => {
   const touchEndY = useRef(0);
 
   const totalSlides = HERO_SLIDES.length;
-
-  useEffect(() => {
-    const mediaQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
-    setPrefersReducedMotion(mediaQuery.matches);
-
-    const handleChange = (e) => setPrefersReducedMotion(e.matches);
-    if (mediaQuery.addEventListener) {
-      mediaQuery.addEventListener('change', handleChange);
-      return () => mediaQuery.removeEventListener('change', handleChange);
-    }
-    mediaQuery.addListener(handleChange);
-    return () => mediaQuery.removeListener(handleChange);
-  }, []);
 
   const nextSlide = useCallback(() => {
     setActiveIndex((prev) => (prev + 1) % totalSlides);
@@ -115,12 +99,12 @@ const HeroSlider = ({ openQuoteModal }) => {
   };
 
   useEffect(() => {
-    if (isHovered || isTouching || isFocusWithin || prefersReducedMotion) {
+    if (isTouching) {
       return undefined;
     }
     const timer = setInterval(nextSlide, AUTOPLAY_INTERVAL_MS);
     return () => clearInterval(timer);
-  }, [isHovered, isTouching, isFocusWithin, prefersReducedMotion, nextSlide, activeIndex]);
+  }, [isTouching, nextSlide]);
 
   const handleTouchStart = (e) => {
     setIsTouching(true);
@@ -164,14 +148,6 @@ const HeroSlider = ({ openQuoteModal }) => {
       className="hero-slider-section"
       aria-roledescription="carousel"
       aria-label="Anubhuti Group Divisions Showcase"
-      onMouseEnter={() => setIsHovered(true)}
-      onMouseLeave={() => setIsHovered(false)}
-      onFocusCapture={() => setIsFocusWithin(true)}
-      onBlurCapture={(e) => {
-        if (!e.currentTarget.contains(e.relatedTarget)) {
-          setIsFocusWithin(false);
-        }
-      }}
       onTouchStart={handleTouchStart}
       onTouchMove={handleTouchMove}
       onTouchEnd={handleTouchEnd}
@@ -192,15 +168,15 @@ const HeroSlider = ({ openQuoteModal }) => {
               aria-hidden={!isActive}
             >
               {/* Full-Bleed Division Background Image */}
-              <img
-                src={slide.image}
-                alt={slide.imageAlt}
-                loading={index === 0 ? 'eager' : 'lazy'}
-                fetchPriority={index === 0 ? 'high' : 'auto'}
-                decoding={index === 0 ? 'sync' : 'async'}
-                className="hero-slide-bg-img"
-                style={{ objectPosition: slide.imagePosition }}
-              />
+                <img
+                  src={slide.image}
+                  alt={slide.imageAlt}
+                  loading="eager"
+                  fetchPriority={index === 0 ? 'high' : 'auto'}
+                  decoding="async"
+                  className="hero-slide-bg-img"
+                  style={{ objectPosition: slide.imagePosition }}
+                />
 
               {/* Dark Green Gradient Overlay */}
               <div className="hero-slide-overlay" aria-hidden="true" />

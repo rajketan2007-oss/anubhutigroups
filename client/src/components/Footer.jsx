@@ -20,19 +20,15 @@ const Footer = () => {
         <div className="footer-grid">
           {/* Brand Col & 3 Official Offices */}
           <div className="footer-col">
-            <div className="brand-logo" style={{ marginBottom: '1.15rem' }}>
-              <div className="brand-symbol" style={{ borderColor: 'rgba(184, 147, 90, 0.6)' }}>
-                A
-              </div>
-              <div className="brand-text">
-                <span className="brand-title" style={{ color: 'var(--white)' }}>
-                  ANUBHUTI GROUP
-                </span>
-                <span className="brand-subtitle">
-                  WE ASSURE QUALITY, SAFETY &amp; RELIABILITY
-                </span>
-              </div>
-            </div>
+            <Link to="/" className="footer-brand-badge" aria-label={`${COMPANY_PROFILE.groupName} Home`}>
+              <img
+                src="/images/brand/anubhuti-logo.png"
+                alt={`${COMPANY_PROFILE.constructionName} — ${COMPANY_PROFILE.tagline}`}
+                className="footer-brand-logo-img"
+                loading="lazy"
+                decoding="async"
+              />
+            </Link>
             <p style={{ color: '#BAC7C1', fontSize: '0.9rem', maxWidth: '400px', lineHeight: 1.6 }}>
               {COMPANY_PROFILE.groupName} ({COMPANY_PROFILE.constructionName}, Est.{' '}
               {COMPANY_PROFILE.establishedYear} — {yearsExp}+ years) is a Civil, Mechanical, Electrical

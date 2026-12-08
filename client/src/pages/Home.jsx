@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import {
   ArrowRight,
@@ -6,26 +6,21 @@ import {
   Wrench,
   Clock,
   Cpu,
-  MapPin,
-  Calendar,
   Sparkles,
   CheckCircle2,
   Phone,
   MessageCircle,
-  Images,
   HardHat,
 } from 'lucide-react';
 import HeroSlider from '../components/HeroSlider';
 import SectionHeading from '../components/SectionHeading';
 import ClientsSection from '../components/ClientsSection';
-import ProjectDetailModal from '../components/ProjectDetailModal';
 import { useModal } from '../context/ModalContext';
 import { setPageSEO } from '../utils/seo';
 import {
   COMPANY_PROFILE,
   COMPANY_CONTACT,
   DIVISIONS_META,
-  CONSTRUCTION_PROJECTS,
   CORE_CLIENTS,
   PROJECT_CLIENTS,
   ASSOCIATES,
@@ -35,12 +30,20 @@ import {
   buildWhatsAppUrl,
 } from '../data/company';
 
-const FEATURED_PROJECTS = CONSTRUCTION_PROJECTS.filter((p) => p.isFeatured).slice(0, 6);
-
 const Home = () => {
   const { openQuoteModal } = useModal();
-  const [selectedProject, setSelectedProject] = useState(null);
+  const statsSectionRef = useRef(null);
+  const hasAnimatedStats = useRef(false);
   const yearsExp = getYearsOfExperience();
+
+  const [animatedStats, setAnimatedStats] = useState({
+    years: 0,
+    completed: 0,
+    ongoing: 0,
+    turnover: 0,
+    team: 0,
+    machinery: 0,
+  });
 
   useEffect(() => {
     setPageSEO({
@@ -51,35 +54,91 @@ const Home = () => {
     window.scrollTo(0, 0);
   }, []);
 
+  useEffect(() => {
+    const startCountUp = () => {
+      if (hasAnimatedStats.current) return;
+      hasAnimatedStats.current = true;
+
+      const durationMs = 1400;
+      const startTime = performance.now();
+
+      const step = (now) => {
+        const progress = Math.min((now - startTime) / durationMs, 1);
+        const eased = 1 - Math.pow(1 - progress, 3);
+
+        if (progress < 1) {
+          setAnimatedStats({
+            years: Math.round(yearsExp * eased),
+            completed: Math.round(PROJECT_STATS.completedCount * eased),
+            ongoing: Math.round(PROJECT_STATS.ongoingCount * eased),
+            turnover: Number((CUMULATIVE_TURNOVER_CR * eased).toFixed(2)),
+            team: Math.round(PROJECT_STATS.technicalTeamCount * eased),
+            machinery: Math.round(PROJECT_STATS.machineryCategoriesCount * eased),
+          });
+          requestAnimationFrame(step);
+        } else {
+          setAnimatedStats({
+            years: yearsExp,
+            completed: PROJECT_STATS.completedCount,
+            ongoing: PROJECT_STATS.ongoingCount,
+            turnover: CUMULATIVE_TURNOVER_CR,
+            team: PROJECT_STATS.technicalTeamCount,
+            machinery: PROJECT_STATS.machineryCategoriesCount,
+          });
+        }
+      };
+
+      requestAnimationFrame(step);
+    };
+
+    const el = statsSectionRef.current;
+    if (!el || typeof IntersectionObserver === 'undefined') {
+      startCountUp();
+      return undefined;
+    }
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) {
+          startCountUp();
+          observer.disconnect();
+        }
+      },
+      { threshold: 0.15 }
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [yearsExp]);
+
   const statsList = [
     {
       label: `Years of Experience (Est. ${COMPANY_PROFILE.establishedYear})`,
-      value: `${yearsExp}+`,
+      value: `${animatedStats.years}+`,
       hint: `Since ${COMPANY_PROFILE.establishedYear}`,
     },
     {
       label: 'Projects Completed',
-      value: `${PROJECT_STATS.completedCount}`,
+      value: `${animatedStats.completed}`,
       hint: 'Verified Deliveries',
     },
     {
       label: 'Ongoing Projects',
-      value: `${PROJECT_STATS.ongoingCount}`,
+      value: `${animatedStats.ongoing}`,
       hint: `${PROJECT_STATS.strictOngoingCount} Active • ${PROJECT_STATS.finalBillingCount} Final Billing`,
     },
     {
       label: '5-FY Cumulative Turnover',
-      value: `₹${CUMULATIVE_TURNOVER_CR.toFixed(2)} Cr`,
+      value: `₹${animatedStats.turnover.toFixed(2)} Cr`,
       hint: 'FY 2021–22 to FY 2025–26',
     },
     {
       label: 'Skilled Technical Professionals',
-      value: `${PROJECT_STATS.technicalTeamCount}`,
+      value: `${animatedStats.team}`,
       hint: 'Plus Leadership Partner',
     },
     {
       label: 'Own Machinery Fleet',
-      value: `${PROJECT_STATS.machineryCategoriesCount}`,
+      value: `${animatedStats.machinery}`,
       hint: 'Owned Equipment Categories',
     },
   ];
@@ -166,7 +225,7 @@ const Home = () => {
       </section>
 
       {/* 3. STATISTICS STRIP (Verified Company Metrics & Dynamic Experience) */}
-      <section className="stats-banner" aria-label="Verified Group Metrics">
+      <section ref={statsSectionRef} className="stats-banner" aria-label="Verified Group Metrics">
         <div className="container">
           <div className="stats-grid-six">
             {statsList.map((stat) => (
@@ -180,119 +239,7 @@ const Home = () => {
         </div>
       </section>
 
-      {/* 4. FEATURED PROJECTS (6 Projects: Mix of Ongoing & Completed) */}
-      <section className="section section-white" id="featured-projects">
-        <div className="container">
-          <SectionHeading
-            badge="Construction Portfolio"
-            title="Featured Projects"
-            subtitle="Selected ongoing and completed institutional, banking, and civil infrastructure assignments executed by Anubhuti Construction."
-          />
-
-          <div className="grid-3">
-            {FEATURED_PROJECTS.map((project) => {
-              const isCompleted = project.status === 'completed';
-              const galleryCount = project.images ? project.images.length : 0;
-
-              return (
-                <article
-                  key={project.id}
-                  className="card division-project-card"
-                  role="button"
-                  tabIndex={0}
-                  onClick={() => setSelectedProject(project)}
-                  onKeyDown={(e) => {
-                    if (e.key === 'Enter' || e.key === ' ') {
-                      e.preventDefault();
-                      setSelectedProject(project);
-                    }
-                  }}
-                  aria-label={`View details for ${project.title}`}
-                >
-                  <div className="division-card-media">
-                    {project.coverFit === 'contain' && (
-                      <img
-                        src={project.coverImage}
-                        alt=""
-                        aria-hidden="true"
-                        loading="lazy"
-                        decoding="async"
-                        className="division-card-backdrop-blur"
-                      />
-                    )}
-                    <img
-                      src={project.coverImage}
-                      alt={`${project.title} — ${project.location}`}
-                      loading="lazy"
-                      decoding="async"
-                      style={
-                        project.coverPosition
-                          ? { objectPosition: project.coverPosition }
-                          : undefined
-                      }
-                      className={
-                        project.coverFit === 'contain'
-                          ? 'division-card-img division-card-img-contain'
-                          : 'division-card-img'
-                      }
-                    />
-                    <span
-                      className={`badge ${
-                        isCompleted ? 'badge-realtor' : 'badge-gold'
-                      } division-card-status`}
-                    >
-                      {project.statusLabel}
-                    </span>
-                    {project.valueShort && (
-                      <span className="division-card-value-pill">{project.valueShort}</span>
-                    )}
-                    {galleryCount > 1 && (
-                      <span className="division-card-gallery-count">
-                        <Images size={13} />
-                        <span>{galleryCount}</span>
-                      </span>
-                    )}
-                  </div>
-
-                  <div className="card-body division-card-body">
-                    <div className="division-card-meta">
-                      <span className="division-card-meta-item">
-                        <MapPin size={14} color="var(--accent)" />
-                        <span>{project.location}</span>
-                      </span>
-                      <span className="division-card-meta-item">
-                        <Calendar size={14} color="var(--accent)" />
-                        <span>{project.year}</span>
-                      </span>
-                    </div>
-
-                    <h3 className="division-card-title">{project.title}</h3>
-                    <p className="division-card-desc">
-                      <strong>Client:</strong> {project.client} • {project.area}
-                    </p>
-
-                    <div className="division-card-footer">
-                      <span className="division-card-link">
-                        <span>View Project Details</span>
-                        <ArrowRight size={15} />
-                      </span>
-                    </div>
-                  </div>
-                </article>
-              );
-            })}
-          </div>
-
-          <div style={{ textAlign: 'center', marginTop: '2.75rem' }}>
-            <Link to="/construction#projects" className="btn btn-primary btn-lg">
-              <span>View All {PROJECT_STATS.total} Construction Projects</span>
-              <ArrowRight size={17} />
-            </Link>
-          </div>
-        </div>
-      </section>
-
-      {/* 5. WHY CHOOSE US (Verified Principles Only) */}
+      {/* 4. WHY CHOOSE US (Verified Principles Only) */}
       <section className="section section-tinted" id="why-choose-us">
         <div className="container">
           <SectionHeading
@@ -388,8 +335,6 @@ const Home = () => {
           </div>
         </div>
       </section>
-
-      <ProjectDetailModal project={selectedProject} onClose={() => setSelectedProject(null)} />
     </div>
   );
 };

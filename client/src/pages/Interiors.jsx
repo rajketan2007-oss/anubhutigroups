@@ -273,7 +273,7 @@ const Interiors = () => {
         title="Our Interior Clients"
         subtitle="Serving institutional centres, nationalised banks, and commercial campuses with integrated interior & furniture fit-outs."
         bgClass="section-white"
-        layout="grid"
+        layout="marquee"
       />
 
       {/* 5. Enquiry Form & Contact Block */}

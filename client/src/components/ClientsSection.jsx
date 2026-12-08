@@ -136,6 +136,7 @@ const ClientsSection = ({
   }
 
   const isSingleClient = clients.length === 1;
+  const marqueeClients = clients.length < 6 ? [...clients, ...clients] : clients;
 
   return (
     <section
@@ -160,12 +161,12 @@ const ClientsSection = ({
         ) : (
           <div className="clients-strip-viewport" aria-label="Client logos">
             <div className="clients-strip-track">
-              {clients.map((client, idx) => (
+              {marqueeClients.map((client, idx) => (
                 <div className="clients-strip-item" key={`${client.id || client.name}-a-${idx}`}>
                   <ClientCard client={client} />
                 </div>
               ))}
-              {clients.map((client, idx) => (
+              {marqueeClients.map((client, idx) => (
                 <div
                   className="clients-strip-item clients-strip-clone"
                   key={`${client.id || client.name}-b-${idx}`}
